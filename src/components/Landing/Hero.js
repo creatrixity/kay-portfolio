@@ -51,11 +51,12 @@ const Hero = ({ children }: Props) => {
             { 'animate__fadeInUp animate__animated animate__delay-5s': animateHeroTextIn },
           ])}
         >
-          I’m a software engineer that enjoys designing and building helpful products. My current adventure is building
-          financial products at{' '}
-          <a className="with-underline" href="https://kudi.ai">
-            Kudi
+          I’m a senior full-stack engineer in Berlin, Germany, building AI product features with React, TypeScript,
+          Node.js and Go. My current adventure is the vendor portal at{' '}
+          <a className="with-underline" href="https://www.deliveryhero.com">
+            Delivery Hero
           </a>
+          .
         </p>
         <a
           href={'/articles'}

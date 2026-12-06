@@ -203,14 +203,15 @@ exports[`IndexTemplate renders correctly 1`] = `
         <p
           className="Hero__intro"
         >
-          I’m a software engineer that enjoys designing and building helpful products. My current adventure is building financial products at
+          I’m a senior full-stack engineer in Berlin, Germany, building AI product features with React, TypeScript, Node.js and Go. My current adventure is the vendor portal at
            
           <a
             className="with-underline"
-            href="https://kudi.ai"
+            href="https://www.deliveryhero.com"
           >
-            Kudi
+            Delivery Hero
           </a>
+          .
         </p>
         <a
           className="btn-primary btn-primary--xxl animate__fadeInUp animate__animated animate__delay-5s"
@@ -245,13 +246,19 @@ exports[`IndexTemplate renders correctly 1`] = `
             <p
               className="About__intro"
             >
-              Over the last couple of years, I've had the good fortune of working on a variety of interesting projects, from building terminal management systems for POS devices to onboarding software for the military. My main focus these days is building products that help us solve more problems for financially underrepresented people at Kudi.
+              Today I’m an AI-native senior full-stack engineer based in Berlin, Germany. I build in React and TypeScript, cross into the backend with Node.js, Go and Kotlin when a feature needs it, and bring an infrastructure background in Kubernetes, Terraform and CI/CD.
                
             </p>
             <p
               className="About__intro"
             >
-              Recently, I've taken a keener interest in sharing my knowledge and you really should
+              At Delivery Hero I work on the portal vendors use to run their business: the frontend of an AI business assistant, an embeddable AI summary component, and the micro-frontend platform underneath. Before that I migrated business onboarding from AngularJS to React at Paystack, built a notification system for SMS, email, mobile and point-of-sale clients at Kudi (now Nomba), and worked on Kubernetes infrastructure and CI/CD as a DevOps engineer.
+               
+            </p>
+            <p
+              className="About__intro"
+            >
+              I also enjoy sharing what I learn, so you really should
                
               <a
                 className="with-underline"
@@ -260,7 +267,7 @@ exports[`IndexTemplate renders correctly 1`] = `
                 read my blog
               </a>
                
-              where I write about React and Node.js.
+              where I write about React and Node.js, including articles I wrote as a technical author for the LogRocket Blog.
             </p>
           </section>
         </div>
@@ -287,7 +294,7 @@ exports[`IndexTemplate renders correctly 1`] = `
           >
             <div>
               <input
-                checked={true}
+                checked={false}
                 className="EntryCard__radio"
                 id="entry-javascript"
                 onChange={[Function]}
@@ -310,10 +317,12 @@ exports[`IndexTemplate renders correctly 1`] = `
                     Read more
                   </a>
                 </section>
-                <img
-                  src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/javascript/javascript-original.svg"
-                  width="64"
-                />
+                <span
+                  aria-hidden="true"
+                  className="Monogram"
+                >
+                  AI
+                </span>
               </label>
             </div>
           </section>
@@ -334,7 +343,7 @@ exports[`IndexTemplate renders correctly 1`] = `
           }
         >
           <section
-            className="Skills__detail Skills__detail__javascript Skills__detailSelected"
+            className="Skills__detail Skills__detail__javascript"
             style={
               Object {
                 "left": "0%",
@@ -507,10 +516,12 @@ exports[`IndexTemplate renders correctly 1`] = `
                     Read more
                   </a>
                 </section>
-                <img
-                  className="Stints__icon"
-                  src="/media/test.png"
-                />
+                <span
+                  aria-hidden="true"
+                  className="Monogram"
+                >
+                  T
+                </span>
               </label>
             </div>
           </section>

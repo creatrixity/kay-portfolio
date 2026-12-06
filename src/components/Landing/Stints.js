@@ -10,12 +10,22 @@ import EntryCard from './Entries/EntryCard';
 import Icon from '../Icon/Icon';
 import StintDetail from './StintDetail';
 
+const LOGOS = new Set(['kudi', 'crenettechlabs', 'amplafymedia', 'rillysoft']);
+const initials = (label) =>
+  label
+    .replace(/\(.*?\)/g, '')
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((word) => word[0])
+    .join('');
+
 type Props = {
   children: React.ReactChildren,
 };
 
 const Stints = ({ children }: Props) => {
-  const [selectedStint, setSelectedStint] = useState({ stint: 'kudi', idx: 0 });
+  const [selectedStint, setSelectedStint] = useState({ stint: 'deliveryhero', idx: 0 });
   const [{ isStintDetailOpen }, setLandingStateValue] = useLanding();
   const { stints } = useSiteMetadata();
   const stintsRef = useRef();
@@ -71,7 +81,13 @@ const Stints = ({ children }: Props) => {
                 key={slug}
                 slug={slug}
               >
-                <img src={`/media/${slug}.png`} className={styles.Stints__icon} />
+                {LOGOS.has(slug) ? (
+                  <img src={`/media/${slug}.png`} alt="" className={styles.Stints__icon} />
+                ) : (
+                  <span aria-hidden="true" className={styles.Monogram}>
+                    {initials(label)}
+                  </span>
+                )}
               </EntryCard>
             ))}
           </Entries>

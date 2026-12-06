@@ -40,17 +40,21 @@ const About = ({ children }: Props) => {
                 { 'animate__fadeInUp animate__animated animate__delay-1s': animateAboutTextIn },
               ])}
             >
-              Over the last couple of years, I've had the good fortune of working on a variety of interesting projects,
-              from building terminal management systems for POS devices to onboarding software for the military. My previous
-              focus was building products that helped solve more problems for financially underrepresented
-              people at Kudi.{' '}
+              Today I’m an AI-native senior full-stack engineer based in Berlin, Germany. I build in React and
+              TypeScript, cross into the backend with Node.js, Go and Kotlin when a feature needs it, and bring an
+              infrastructure background in Kubernetes, Terraform and CI/CD.{' '}
             </p>
             <p
               className={cx([
                 styles.About__intro,
                 { 'animate__fadeInUp animate__animated animate__delay-1s': animateAboutTextIn },
               ])}
-            >Currently, I help merchants make more money selling on the web with Paystack.{' '}
+            >
+              At Delivery Hero I work on the portal vendors use to run their business: the frontend of an AI business
+              assistant, an embeddable AI summary component, and the micro-frontend platform underneath. Before that I
+              migrated business onboarding from AngularJS to React at Paystack, built a notification system for SMS,
+              email, mobile and point-of-sale clients at Kudi (now Nomba), and worked on Kubernetes infrastructure and CI/CD as a DevOps
+              engineer.{' '}
             </p>
 
             <p
@@ -59,11 +63,12 @@ const About = ({ children }: Props) => {
                 { 'animate__fadeInUp animate__animated animate__delay-2s': animateAboutTextIn },
               ])}
             >
-              Recently, I've taken a keener interest in sharing my knowledge and you really should{' '}
+              I also enjoy sharing what I learn, so you really should{' '}
               <a className="with-underline" href="/articles">
                 read my blog
               </a>{' '}
-              where I write about React and Node.js.
+              where I write about React and Node.js, including articles I wrote as a technical author for the LogRocket
+              Blog.
             </p>
           </section>
         </div>

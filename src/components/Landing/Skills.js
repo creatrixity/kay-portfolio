@@ -10,12 +10,21 @@ import Icon from '../Icon/Icon';
 import SkillDetail from './SkillDetail';
 import { useLanding } from '../../hooks/useLanding';
 
+const DEVICONS = {
+  typescript: 'typescript/typescript-original.svg',
+  react: 'react/react-original.svg',
+  nodejs: 'nodejs/nodejs-original.svg',
+  go: 'go/go-original-wordmark.svg',
+  kubernetes: 'kubernetes/kubernetes-original.svg',
+  terraform: 'terraform/terraform-original.svg',
+};
+
 type Props = {
   children: React.ReactChildren,
 };
 
 const Skills = ({ children }: Props) => {
-  const [selectedSkill, setSelectedSkill] = useState({ skill: 'javascript', idx: 0 });
+  const [selectedSkill, setSelectedSkill] = useState({ skill: 'typescript', idx: 0 });
   const [{ isSkillDetailOpen }, setLandingStateValue] = useLanding();
 
   const { skills } = useSiteMetadata();
@@ -56,11 +65,12 @@ const Skills = ({ children }: Props) => {
                     height="64"
                     className={styles.NavList__link__icon}
                   />
+                ) : DEVICONS[slug] ? (
+                  <img src={`https://cdn.jsdelivr.net/gh/devicons/devicon/icons/${DEVICONS[slug]}`} alt="" width="64" />
                 ) : (
-                  <img
-                    src={`https://cdn.jsdelivr.net/gh/devicons/devicon/icons/${slug}/${slug}-original.svg`}
-                    width="64"
-                  />
+                  <span aria-hidden="true" className={styles.Monogram}>
+                    AI
+                  </span>
                 )}
               </EntryCard>
             ))}
