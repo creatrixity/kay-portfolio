@@ -1,0 +1,71 @@
+@import '../../assets/scss/variables';
+@import '../../assets/scss/mixins';
+
+.footer {
+  margin-top: 96px;
+  padding: 56px 0 48px;
+  text-align: center;
+  color: var(--ink-muted);
+}
+
+.inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+
+  // a short rule above the colophon, as at the end of a book
+  &::before {
+    content: '';
+    width: 64px;
+    height: 1px;
+    margin-bottom: 26px;
+    background: var(--rule);
+  }
+}
+
+.mark {
+  display: inline-flex;
+  color: var(--accent);
+
+  &:hover,
+  &:focus-visible {
+    color: var(--ink);
+  }
+}
+
+.markSvg {
+  display: block;
+  width: 52px;
+  height: 28px;
+  fill: currentColor;
+}
+
+.imprint {
+  margin: 0;
+  font-style: italic;
+  font-size: 17px;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 26px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  a {
+    font-variant: small-caps;
+    letter-spacing: 0.08em;
+    font-size: 18px;
+    color: var(--ink-soft);
+    text-decoration: none;
+
+    &:hover,
+    &:focus-visible {
+      color: var(--accent);
+    }
+  }
+}

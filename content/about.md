@@ -1,7 +1,8 @@
 ---
 title: "Hi. I'm Caleb"
 template: 'page'
-socialImage: '/media/image-2.jpg'
+description: 'About Caleb (Kay) Mathew, a senior full-stack engineer in Berlin: background, side projects and life outside work.'
+seoTitle: 'About Caleb Mathew'
 ---
 
 I'm delighted to know you want to learn more about me.

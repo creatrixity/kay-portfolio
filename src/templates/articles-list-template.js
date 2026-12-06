@@ -2,10 +2,9 @@
 import React from 'react';
 import { graphql } from 'gatsby';
 import Layout from '../components/Layout';
-import Sidebar from '../components/Sidebar';
-import Feed from '../components/Feed';
+import ArticleList from '../components/Articles/ArticleList';
+import copy from '../data/copy';
 import Page from '../components/Page';
-import Pagination from '../components/Pagination';
 import { useArticlesList, useSiteMetadata } from '../hooks';
 import type { PageContext, AllMarkdownRemark } from '../types';
 
@@ -18,22 +17,15 @@ const ArticleTemplate = ({ pageContext }: Props) => {
   const { title: siteTitle, subtitle: siteSubtitle } = useSiteMetadata();
   const data = useArticlesList();
 
-  const { currentPage, hasNextPage, hasPrevPage, prevPagePath, nextPagePath } = pageContext;
+  const { currentPage } = pageContext;
 
   const { edges } = data;
-  const pageTitle = currentPage > 0 ? `Posts - Page ${currentPage} - ${siteTitle}` : siteTitle;
+  const pageTitle = currentPage > 0 ? `Articles - Page ${currentPage} - ${siteTitle}` : `Articles - ${siteTitle}`;
 
   return (
-    <Layout title={pageTitle} description={siteSubtitle}>
-      <Sidebar isIndex />
-      <Page>
-        <Feed edges={edges} />
-        <Pagination
-          prevPagePath={prevPagePath}
-          nextPagePath={nextPagePath}
-          hasPrevPage={hasPrevPage}
-          hasNextPage={hasNextPage}
-        />
+    <Layout title={pageTitle} description="Articles by Caleb Mathew on React, Node.js and building for the web.">
+      <Page mark="§ Writing" title={copy.articles.title} intro={copy.articles.intro}>
+        <ArticleList edges={edges} groupSeries />
       </Page>
     </Layout>
   );

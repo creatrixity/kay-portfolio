@@ -1,0 +1,15 @@
+.header {
+  padding: 72px 0 32px;
+}
+
+.title {
+  font-size: clamp(40px, 6vw, 68px);
+  letter-spacing: -0.015em;
+}
+
+.intro {
+  max-width: 34em;
+  margin: 14px 0 0;
+  font-size: 21px;
+  color: var(--ink-soft);
+}

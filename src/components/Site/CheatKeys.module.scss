@@ -1,0 +1,49 @@
+.cheat {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+
+.label {
+  font-style: italic;
+}
+
+.keys {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.key {
+  min-width: 24px;
+  height: 24px;
+  padding: 0 5px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1;
+  color: inherit;
+  background: transparent;
+  border: 1px solid var(--rule);
+  border-bottom-width: 2px;
+  border-radius: 3px;
+  cursor: pointer;
+  transition: color 0.15s var(--ease), border-color 0.15s var(--ease), transform 0.08s var(--ease);
+
+  &:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+
+  &:active {
+    transform: translateY(1px);
+    border-bottom-width: 1px;
+  }
+
+  @media (pointer: coarse) {
+    min-width: 32px;
+    height: 32px;
+  }
+}

@@ -1,38 +1,25 @@
 // @flow strict
 import React from 'react';
-import cx from 'classnames';
 import Hero from './Hero';
 import About from './About';
 import Skills from './Skills';
-import Stints from './Stints';
+import Experience from './Experience';
 import Contact from './Contact';
 import styles from './Landing.module.scss';
-import { useLanding } from '../../hooks/useLanding';
 
-type Props = {
-  name: string,
-  icon: {
-    viewBox?: string,
-    path?: string,
-  },
-};
+const Divider = () => <hr className="dinkus" aria-hidden="true" />;
 
-const Landing = () => {
-  const [{ isMobileMenuOpen }, setLandingStateValue] = useLanding();
-
-  return (
-    <section className={styles.landing}>
-      <Hero />
-      <About />
-      <Skills />
-      <Stints />
-      <Contact />
-      <div
-        className={cx([styles.landing__overlay, { [styles.landing__overlay__open]: isMobileMenuOpen }])}
-        onClick={() => setLandingStateValue({ isMobileMenuOpen: false })}
-      ></div>
-    </section>
-  );
-};
+const Landing = () => (
+  <div className={styles.landing}>
+    <Hero />
+    <About />
+    <Divider />
+    <Skills />
+    <Divider />
+    <Experience />
+    <Divider />
+    <Contact />
+  </div>
+);
 
 export default Landing;

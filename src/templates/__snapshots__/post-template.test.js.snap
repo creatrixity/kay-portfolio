@@ -4,101 +4,429 @@ exports[`PostTemplate renders correctly 1`] = `
 <div
   className="layout"
 >
-  <div
-    className="post"
+  <a
+    className="skip"
+    href="#main"
   >
-    <a
-      className="post__home-button"
-      href="/"
-    >
-      All Articles
-    </a>
+    Skip to content
+  </a>
+  <header
+    className="header header--paper"
+  >
     <div
-      className="post__content"
+      className="container inner"
+    >
+      <a
+        aria-label="Caleb Mathew, home"
+        className="logo"
+        href="/"
+      >
+        <svg
+          className="logoSvg"
+          height="24"
+          viewBox="0 0 76 40"
+          width="46"
+        >
+          <title>
+            Caleb Mathew
+          </title>
+          <path
+            d="M74.2402 18.0147L58.0882 1.86275C56.7647 0.539217 54.6078 0.539217 53.2843 1.86275L23.3824 31.7647L12.0588 20.5637L32.9902 0H23.2843L6.37255 15.6373V0H0V39.7059H6.37255V25.2451L20.5392 38.9951C21.201 39.6569 22.2794 40 23.1618 40C24.0441 40 25 39.6569 25.6618 38.9951L55.6373 9.09314L67.0098 20.2941L47.4755 39.7059H57.0833L74.2402 22.6961C74.8775 22.0588 75.2451 21.2745 75.2451 20.3676C75.2206 19.4608 74.8775 18.652 74.2402 18.0147Z"
+            fill="currentColor"
+          />
+          <path
+            d="M58.9216 17.1569C57.5735 15.8333 55.4412 15.7108 54.1176 17.0343L31.5931 39.7059H41.152L58.9461 21.8382C60.2696 20.4902 60.2451 18.4804 58.9216 17.1569Z"
+            fill="currentColor"
+          />
+        </svg>
+      </a>
+      <nav
+        aria-label="Main"
+        className="nav"
+      >
+        <ul
+          className="list"
+        >
+          <li>
+            <a
+              className="link"
+              href="/test/1/"
+              partiallyActive={true}
+            >
+              Test label 1
+            </a>
+          </li>
+          <li>
+            <a
+              className="link"
+              href="/test/2/"
+              partiallyActive={true}
+            >
+              Test label 2
+            </a>
+          </li>
+          <li>
+            <a
+              className="link"
+              href="/test/3/"
+              partiallyActive={true}
+            >
+              Test label 3
+            </a>
+          </li>
+        </ul>
+        <a
+          className="cta"
+          href="https://www.linkedin.com/in/undefined"
+          rel="noopener noreferrer"
+          target="_blank"
+        >
+          LinkedIn
+          <span
+            aria-hidden="true"
+          >
+             ↗
+          </span>
+        </a>
+      </nav>
+      <details
+        className="mobile"
+      >
+        <summary
+          className="menuButton"
+        >
+          <span>
+            Menu
+          </span>
+        </summary>
+        <div
+          className="sheet"
+        >
+          <ul>
+            <li>
+              <a
+                className="sheetLink"
+                href="/test/1/"
+                partiallyActive={true}
+              >
+                Test label 1
+              </a>
+            </li>
+            <li>
+              <a
+                className="sheetLink"
+                href="/test/2/"
+                partiallyActive={true}
+              >
+                Test label 2
+              </a>
+            </li>
+            <li>
+              <a
+                className="sheetLink"
+                href="/test/3/"
+                partiallyActive={true}
+              >
+                Test label 3
+              </a>
+            </li>
+            <li>
+              <a
+                className="sheetLink"
+                href="https://www.linkedin.com/in/undefined"
+                rel="noopener noreferrer"
+                target="_blank"
+              >
+                LinkedIn ↗
+              </a>
+            </li>
+          </ul>
+        </div>
+      </details>
+    </div>
+  </header>
+  <main
+    className="main"
+    id="main"
+  >
+    <article
+      className="container post"
     >
       <div
-        className="content"
+        className="main"
       >
-        <h1
-          className="content__title"
+        <a
+          className="back"
+          href="/articles"
         >
-          test
-        </h1>
+          ← 
+          Back to articles
+        </a>
+        <header
+          className="header"
+        >
+          <p
+            className="meta"
+          >
+            <time
+              dateTime="2016-09-01"
+            >
+              Sep 2016
+            </time>
+          </p>
+          <h1
+            className="title"
+          >
+            test
+          </h1>
+        </header>
         <div
-          className="content__body"
+          className="content"
           dangerouslySetInnerHTML={
             Object {
               "__html": "<p>test</p>",
             }
           }
         />
-      </div>
-    </div>
-    <div
-      className="post__footer"
-    >
-      <div
-        className="meta"
-      >
-        <p
-          className="meta__date"
-        >
-          Published 
-          1 Sep 2016
-        </p>
-      </div>
-      <div
-        className="tags"
-      >
         <ul
-          className="tags__list"
+          aria-label="Tags"
+          className="tags"
         >
-          <li
-            className="tags__list-item"
-          >
+          <li>
             <a
-              className="tags__list-item-link"
               href="/test_0"
             >
+              #
               test_0
             </a>
           </li>
-          <li
-            className="tags__list-item"
-          >
+          <li>
             <a
-              className="tags__list-item-link"
               href="/test_1"
             >
+              #
               test_1
             </a>
           </li>
         </ul>
-      </div>
-      <div
-        className="author"
-      >
-        <p
-          className="author__bio"
+        <hr
+          aria-hidden="true"
+          className="dinkus"
+        />
+        <figure
+          aria-label="Something new"
+          aria-roledescription="rotating fact"
+          className="mirror"
+          onBlur={[Function]}
+          onFocus={[Function]}
+          onMouseEnter={[Function]}
+          onMouseLeave={[Function]}
         >
-          Test bio
+          <span
+            className="crest"
+          >
+            Something new
+          </span>
+          <div
+            className="glass"
+          >
+            <span
+              aria-hidden="true"
+              className="sheen"
+            />
+            <div
+              className="content"
+            >
+              <blockquote
+                className="text"
+              >
+                <span
+                  aria-hidden="true"
+                  className="pilcrow"
+                >
+                  ¶
+                </span>
+                Movable type is about four centuries older than Gutenberg. Bi Sheng made it from baked clay in China around 1040.
+              </blockquote>
+              <figcaption
+                className="caption"
+              >
+                <a
+                  className="source"
+                  href="https://en.wikipedia.org/wiki/Bi_Sheng"
+                  rel="noopener noreferrer"
+                  target="_blank"
+                >
+                  Wikipedia: Bi Sheng
+                  <span
+                    aria-hidden="true"
+                  >
+                     ↗
+                  </span>
+                </a>
+                <span
+                  className="tag"
+                >
+                  Print
+                </span>
+              </figcaption>
+            </div>
+          </div>
+          <button
+            aria-label="Pause rotating facts"
+            aria-pressed={false}
+            className="pause"
+            onClick={[Function]}
+            type="button"
+          >
+            ❙❙
+          </button>
+        </figure>
+        <aside
+          aria-label="About the author"
+          className="author"
+        >
+          <span
+            aria-hidden="true"
+            className="authorMark"
+          >
+            <svg
+              className="authorSvg"
+              height="22"
+              viewBox="0 0 76 40"
+              width="40"
+            >
+              <title>
+                
+              </title>
+              <path
+                d="M74.2402 18.0147L58.0882 1.86275C56.7647 0.539217 54.6078 0.539217 53.2843 1.86275L23.3824 31.7647L12.0588 20.5637L32.9902 0H23.2843L6.37255 15.6373V0H0V39.7059H6.37255V25.2451L20.5392 38.9951C21.201 39.6569 22.2794 40 23.1618 40C24.0441 40 25 39.6569 25.6618 38.9951L55.6373 9.09314L67.0098 20.2941L47.4755 39.7059H57.0833L74.2402 22.6961C74.8775 22.0588 75.2451 21.2745 75.2451 20.3676C75.2206 19.4608 74.8775 18.652 74.2402 18.0147Z"
+                fill="currentColor"
+              />
+              <path
+                d="M58.9216 17.1569C57.5735 15.8333 55.4412 15.7108 54.1176 17.0343L31.5931 39.7059H41.152L58.9461 21.8382C60.2696 20.4902 60.2451 18.4804 58.9216 17.1569Z"
+                fill="currentColor"
+              />
+            </svg>
+          </span>
+          <div>
+            <p
+              className="authorName"
+            >
+              Written by Caleb Mathew
+            </p>
+            <p
+              className="authorBio"
+            >
+              Test bio
+            </p>
+            <p
+              className="authorLinks"
+            >
+              <a
+                href="/#about"
+              >
+                More about me
+              </a>
+              <a
+                href="https://www.linkedin.com/in/undefined"
+                rel="noopener noreferrer"
+                target="_blank"
+              >
+                LinkedIn ↗
+              </a>
+              <a
+                href="https://github.com/#"
+                rel="noopener noreferrer"
+                target="_blank"
+              >
+                GitHub ↗
+              </a>
+            </p>
+          </div>
+        </aside>
+        <div
+          className="comments"
+        />
+      </div>
+    </article>
+  </main>
+  <footer
+    className="footer"
+  >
+    <div
+      className="container inner"
+    >
+      <a
+        aria-label="Caleb Mathew, home"
+        className="mark"
+        href="/"
+      >
+        <svg
+          className="markSvg"
+          viewBox="0 0 76 40"
+        >
+          <title>
+            Caleb Mathew
+          </title>
+          <path
+            d="M74.2402 18.0147L58.0882 1.86275C56.7647 0.539217 54.6078 0.539217 53.2843 1.86275L23.3824 31.7647L12.0588 20.5637L32.9902 0H23.2843L6.37255 15.6373V0H0V39.7059H6.37255V25.2451L20.5392 38.9951C21.201 39.6569 22.2794 40 23.1618 40C24.0441 40 25 39.6569 25.6618 38.9951L55.6373 9.09314L67.0098 20.2941L47.4755 39.7059H57.0833L74.2402 22.6961C74.8775 22.0588 75.2451 21.2745 75.2451 20.3676C75.2206 19.4608 74.8775 18.652 74.2402 18.0147Z"
+            fill="currentColor"
+          />
+          <path
+            d="M58.9216 17.1569C57.5735 15.8333 55.4412 15.7108 54.1176 17.0343L31.5931 39.7059H41.152L58.9461 21.8382C60.2696 20.4902 60.2451 18.4804 58.9216 17.1569Z"
+            fill="currentColor"
+          />
+        </svg>
+      </a>
+      <p
+        className="imprint"
+      >
+        Set in EB Garamond & Gill Sans · Made in Berlin
+         
+        <span
+          aria-hidden="true"
+        >
+          ·
+        </span>
+         
+        Test copyright
+      </p>
+      <ul
+        className="links"
+      >
+        <li>
           <a
-            className="author__bio-twitter"
+            href="https://github.com/#"
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            GitHub
+          </a>
+        </li>
+        <li>
+          <a
             href="https://www.twitter.com/#"
             rel="noopener noreferrer"
             target="_blank"
           >
-            <strong>
-              Test name
-            </strong>
-             on Twitter
+            Twitter
           </a>
-        </p>
-      </div>
+        </li>
+        <li>
+          <a
+            href="mailto:#"
+          >
+            Email
+          </a>
+        </li>
+      </ul>
     </div>
-    <div
-      className="post__comments"
-    />
-  </div>
+  </footer>
+  <div
+    aria-live="polite"
+    className="region"
+    role="status"
+  />
 </div>
 `;

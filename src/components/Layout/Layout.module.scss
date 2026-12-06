@@ -1,11 +1,25 @@
-@import '../../assets/scss/variables';
-@import '../../assets/scss/mixins';
-@import './global.css';
-
 .layout {
   min-height: 100vh;
+  display: flex;
+  flex-direction: column;
 }
 
-.container {
-  lost-center: $layout-width;
+.main {
+  flex: 1 0 auto;
+}
+
+.skip {
+  position: absolute;
+  left: 16px;
+  top: -100px;
+  z-index: 200;
+  padding: 10px 14px;
+  background: var(--accent);
+  color: var(--on-accent);
+  text-decoration: none;
+
+  &:focus {
+    top: 12px;
+    color: var(--on-accent);
+  }
 }

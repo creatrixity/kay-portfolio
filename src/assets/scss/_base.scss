@@ -1,4 +1,382 @@
 @charset "UTF-8";
 
 @import "normalize-scss";
-@import "base/generic";
+
+/**
+ * Design tokens.
+ * A single dark theme: a deep umber ground, like a museum case at night, with the hero set on
+ * a sheet of papyrus. Light ink on umber; dark ink on the papyrus (see Landing/Hero.module.scss).
+ * A posterised "65k colour" palette when the Konami code sets data-mode="pixel".
+ */
+:root {
+  color-scheme: dark;
+
+  --font: 'Gill Sans', 'Gill Sans MT', 'Gill Sans Nova', Calibri, -apple-system, BlinkMacSystemFont, 'Segoe UI',
+    Roboto, sans-serif;
+  --font-serif: 'EB Garamond', Garamond, 'Times New Roman', serif;
+  --font-blackletter: 'UnifrakturMaguntia', 'EB Garamond', serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+
+  --red: #e0674c; // rubric red, lifted to read on umber
+  --red-strong: #ea8268;
+  --rubric-on-papyrus: #8a2412;
+
+  --paper: #1b140e; // the umber ground
+  --paper-2: #241b13;
+  --paper-3: #2e231a;
+  --ink: #efe5d2;
+  --ink-soft: #cdbfa8;
+  --ink-muted: #a0927d;
+  --rule: #3e3022;
+  --link: #efe5d2;
+  --link-hover: var(--red);
+  --accent: var(--red);
+  --accent-strong: var(--red-strong);
+  --on-accent: #1a0904;
+  --selection: rgba(224, 103, 76, 0.3);
+
+  // Darker umber "plate" for the few inset surfaces (toast, code).
+  --plate: #120d09;
+  --plate-2: #1c150f;
+  --plate-ink: #efe5d2;
+  --plate-muted: #b3a58f;
+  --plate-accent: #e0674c;
+  --plate-rule: rgba(239, 229, 210, 0.16);
+
+  --code-bg: #110c08;
+  --code-ink: #efe7d8;
+  --code-comment: #a39580;
+  --code-keyword: #ee8a6d;
+  --code-string: #e6c79a;
+  --code-fn: #dcc48e;
+  --code-number: #f2ac92;
+  --code-punct: #cfc4b1;
+
+  --radius: 4px;
+  --container: 1120px;
+  --measure: 40rem;
+  --header-h: 76px;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  // A faint warm glow from above and a fine grain, so the umber reads as a surface, not a void.
+  --sheet: radial-gradient(120% 60% at 50% 0%, rgba(120, 78, 36, 0.22), transparent 70%), url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='220'%20height='220'%3E%3Cfilter%20id='g'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='.9'%20numOctaves='2'%20stitchTiles='stitch'/%3E%3CfeColorMatrix%20values='0%200%200%200%20.9%200%200%200%200%20.78%200%200%200%200%20.6%200%200%200%20.045%200'/%3E%3C/filter%3E%3Crect%20width='100%25'%20height='100%25'%20filter='url%28%23g%29'/%3E%3C/svg%3E");
+}
+
+// "65k colours": a posterised Nokia-era palette layered over whichever theme is active.
+html[data-mode='pixel'] {
+  color-scheme: light;
+  --paper: #fff8d6;
+  --paper-2: #ffe98a;
+  --paper-3: #ffd23f;
+  --ink: #000000;
+  --ink-soft: #1a1a6b;
+  --ink-muted: #3b3b9a;
+  --rule: #000000;
+  --link: #0033ff;
+  --link-hover: #ff0044;
+  --accent: #ff0044;
+  --accent-strong: #cc0036;
+  --on-accent: #ffffff;
+  --plate: #002a8c;
+  --plate-2: #0040ff;
+  --plate-ink: #ffffff;
+  --plate-muted: #9cf7ff;
+  --plate-accent: #ffe600;
+  --plate-rule: #ffffff;
+  --code-bg: #000000;
+  --code-ink: #00ff66;
+  --code-comment: #6b6bff;
+  --code-keyword: #ff0044;
+  --code-string: #ffe600;
+  --code-fn: #00e5ff;
+  --code-number: #ff8800;
+  --code-punct: #ffffff;
+  --radius: 0;
+  --sheet: none;
+
+  * {
+    -webkit-font-smoothing: none !important;
+    -moz-osx-font-smoothing: unset !important;
+    text-rendering: optimizeSpeed !important;
+    border-radius: 0 !important;
+  }
+
+  img,
+  svg {
+    image-rendering: pixelated;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 24px;
+  background-color: var(--paper);
+}
+
+// The umber ground behind every page; the home page lays a sheet of papyrus across the top.
+body {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 20px;
+  line-height: 1.55;
+  color: var(--ink);
+  background-color: var(--paper);
+  background-image: var(--sheet);
+  background-size: 100% 1400px, 220px 220px;
+  background-repeat: no-repeat, repeat;
+  text-rendering: optimizeLegibility;
+  font-variant-numeric: oldstyle-nums;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-text-size-adjust: 100%;
+}
+
+::selection {
+  background: var(--selection);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  line-height: 1.12;
+  margin: 0;
+  color: var(--ink);
+}
+
+p,
+ul,
+ol,
+blockquote,
+figure,
+pre,
+table {
+  margin-top: 0;
+  margin-bottom: 1.25em;
+}
+
+a {
+  color: var(--link);
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  transition: color 0.15s var(--ease);
+
+  &:hover,
+  &:focus-visible {
+    color: var(--link-hover);
+  }
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+hr {
+  border: 0;
+  height: 1px;
+  background: var(--rule);
+  margin: 2.5em 0;
+}
+
+code,
+kbd,
+samp {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+}
+
+:not(pre) > code {
+  padding: 0.1em 0.35em;
+  border-radius: var(--radius);
+  background: var(--paper-2);
+  border: 1px solid var(--rule);
+  color: var(--ink);
+  white-space: break-spaces;
+}
+
+/* Utilities shared across components */
+.container {
+  width: 100%;
+  max-width: var(--container);
+  margin: 0 auto;
+  padding-left: 24px;
+  padding-right: 24px;
+
+  @include respond-to('small') {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+// Section mark, e.g. "§ II · Skills": Garamond small capitals, as a book marks its chapters.
+.section-mark {
+  display: inline-block;
+  font-family: var(--font-serif);
+  font-variant: small-caps;
+  font-variant-numeric: normal;
+  font-size: 21px;
+  letter-spacing: 0.1em;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+
+// Manicule link: the site's only "button" style.
+.manicule {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 10px;
+  font-family: var(--font-serif);
+  font-variant: small-caps;
+  letter-spacing: 0.07em;
+  font-size: 22px;
+  color: var(--ink);
+  text-decoration: none;
+
+  &::before {
+    content: '☞';
+    font-variant: normal;
+    color: var(--accent);
+  }
+
+  > span {
+    border-bottom: 1px solid currentColor;
+    padding-bottom: 1px;
+  }
+
+  &:hover,
+  &:focus-visible {
+    color: var(--accent);
+  }
+}
+
+// Dinkus divider: ⁂
+.dinkus {
+  display: block;
+  text-align: center;
+  color: var(--accent);
+  font-size: 24px;
+  line-height: 1;
+  margin: 0;
+  padding-top: 48px;
+  padding-bottom: 48px;
+  height: auto;
+  border: 0;
+  background: none;
+  user-select: none;
+
+  &::before {
+    content: '⁂';
+  }
+}
+
+// Hero opening sequence (see gatsby/on-render-body.js and Landing/useHeroIntro.js).
+// The page opens dim and light rises; hero copy stays hidden until the component takes over;
+// navigation, intro and link fade in last. Everything appears by itself after 9.5s if JS never runs.
+html.hero-intro body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 400;
+  pointer-events: none;
+  background: #0b0805;
+  animation: hero-dawn 1.9s cubic-bezier(0.4, 0, 0.2, 1) 0.15s forwards;
+}
+
+@keyframes hero-dawn {
+  from {
+    opacity: 0.94;
+  }
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+html.hero-intro:not(.hero-intro-live) [data-intro] {
+  visibility: hidden;
+  animation: hero-intro-fallback 0s 9.5s forwards;
+}
+
+[data-intro-fade] {
+  transition: opacity 0.9s var(--ease);
+}
+
+[data-intro-fade='2'] {
+  transition-delay: 0.25s;
+}
+
+[data-intro-fade='3'] {
+  transition-delay: 0.5s;
+}
+
+html.hero-intro [data-intro-fade] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+html.hero-intro:not(.hero-intro-live) [data-intro-fade] {
+  animation: hero-intro-fallback 0s 9.5s forwards;
+}
+
+@keyframes hero-intro-fallback {
+  to {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+// Scroll reveal: quick and subtle; content is only hidden once the page has hydrated.
+html.reveal-ready [data-reveal] {
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 0.35s var(--ease), transform 0.35s var(--ease);
+}
+
+html.reveal-ready [data-reveal].is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  html.reveal-ready [data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+}

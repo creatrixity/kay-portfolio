@@ -3,8 +3,20 @@
 module.exports = {
   url: 'https://kaymathew.com',
   pathPrefix: '/',
-  title: 'Kay Mathew Blog',
-  subtitle: 'The personal space of Kay',
+  title: 'Caleb Mathew',
+  subtitle:
+    'Caleb (Kay) Mathew is a senior full-stack engineer in Berlin building AI product features with React, TypeScript, Node.js and Go.',
+  seo: {
+    homeTitle: 'Caleb Mathew · Senior Full-Stack Engineer in Berlin',
+    alternateNames: ['Kay Mathew', 'Caleb Kay Mathew'],
+    jobTitle: 'Software Engineer',
+    worksFor: { name: 'Delivery Hero', url: 'https://www.deliveryhero.com' },
+    locality: 'Berlin',
+    country: 'DE',
+    knowsAbout: ['React', 'TypeScript', 'Node.js', 'Go', 'AI product features', 'Kubernetes', 'Terraform', 'CI/CD', 'Micro-frontends'],
+    twitter: '@creatrixity',
+    image: '/og-image.png',
+  },
   copyright: `© ${new Date().getFullYear()} Caleb Mathew. All rights reserved.`,
   disqusShortname: '',
   postsPerPage: 4,
@@ -156,26 +168,10 @@ module.exports = {
     },
   ],
   menu: [
-    {
-      label: 'Home',
-      path: '/',
-    },
-    {
-      label: 'About',
-      path: '/#about',
-    },
-    {
-      label: 'Skills',
-      path: '/#skills',
-    },
-    {
-      label: 'Experience',
-      path: '/#experience',
-    },
-    {
-      label: 'Contact',
-      path: '/#contact',
-    },
+    { label: 'About', path: '/#about' },
+    { label: 'Work', path: '/#experience' },
+    { label: 'Articles', path: '/articles' },
+    { label: 'Contact', path: '/#contact' },
   ],
   author: {
     name: 'Caleb "Kay" Mathew',

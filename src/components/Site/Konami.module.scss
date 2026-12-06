@@ -1,0 +1,31 @@
+.region {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  z-index: 100;
+  pointer-events: none;
+}
+
+.toast {
+  padding: 12px 18px;
+  font-family: var(--font-mono);
+  font-size: 15px;
+  letter-spacing: 0.04em;
+  color: var(--plate-ink);
+  background: var(--plate);
+  border: 2px solid var(--plate-accent);
+  box-shadow: 4px 4px 0 var(--plate-accent);
+  animation: pop 0.25s steps(3) both;
+}
+
+@keyframes pop {
+  from {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}

@@ -97,7 +97,7 @@ module.exports = {
               }
             `,
             output: '/rss.xml',
-            title: siteConfig.title,
+            title: 'Caleb Mathew · Articles',
           },
         ],
       },
@@ -176,24 +176,28 @@ module.exports = {
           }
         `,
         output: '/sitemap.xml',
+        // Only canonical, indexable pages; tag, category and pagination pages are noindex.
         serialize: ({ site, allSitePage }) =>
-          allSitePage.edges.map((edge) => ({
-            url: site.siteMetadata.siteUrl + edge.node.path,
-            changefreq: 'daily',
-            priority: 0.7,
-          })),
+          allSitePage.edges
+            .map((edge) => (edge.node.path.endsWith('/') ? edge.node.path : `${edge.node.path}/`))
+            .filter((path) => !/^\/(tag|tags|category|categories|page|admin|offline-plugin-app-shell-fallback)(\/|$)/.test(path))
+            .map((path) => ({
+              url: site.siteMetadata.siteUrl + path,
+              changefreq: path === '/' || path === '/articles/' ? 'monthly' : 'yearly',
+              priority: path === '/' ? 1.0 : path === '/articles/' || path === '/about/' ? 0.8 : 0.6,
+            })),
       },
     },
     {
       resolve: 'gatsby-plugin-manifest',
       options: {
-        name: siteConfig.title,
-        short_name: siteConfig.title,
+        name: 'Caleb Mathew',
+        short_name: 'Caleb Mathew',
         start_url: '/',
-        background_color: '#FFF',
-        theme_color: '#F7A046',
+        background_color: '#1b140e',
+        theme_color: '#1b140e',
         display: 'standalone',
-        icon: 'static/photo.jpg',
+        icon: 'static/icon.png',
       },
     },
     'gatsby-plugin-offline',

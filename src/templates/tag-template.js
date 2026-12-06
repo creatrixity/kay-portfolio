@@ -2,8 +2,7 @@
 import React from 'react';
 import { graphql } from 'gatsby';
 import Layout from '../components/Layout';
-import Sidebar from '../components/Sidebar';
-import Feed from '../components/Feed';
+import ArticleList from '../components/Articles/ArticleList';
 import Page from '../components/Page';
 import Pagination from '../components/Pagination';
 import { useSiteMetadata } from '../hooks';
@@ -27,13 +26,12 @@ const TagTemplate = ({ data, pageContext }: Props) => {
   } = pageContext;
 
   const { edges } = data.allMarkdownRemark;
-  const pageTitle = currentPage > 0 ? `All Posts tagged as "${tag}" - Page ${currentPage} - ${siteTitle}` : `All Posts tagged as "${tag}" - ${siteTitle}`;
+  const pageTitle = currentPage > 0 ? `Articles tagged ${tag} - Page ${currentPage} - ${siteTitle}` : `Articles tagged ${tag} - ${siteTitle}`;
 
   return (
-    <Layout title={pageTitle} description={siteSubtitle}>
-      <Sidebar />
-      <Page title={tag}>
-        <Feed edges={edges} />
+    <Layout title={pageTitle} description={siteSubtitle} noindex>
+      <Page mark="§ Tag" title={tag}>
+        <ArticleList edges={edges} />
         <Pagination
           prevPagePath={prevPagePath}
           nextPagePath={nextPagePath}
@@ -61,6 +59,7 @@ export const query = graphql`
       ){
       edges {
         node {
+          timeToRead
           fields {
             slug
             categorySlug

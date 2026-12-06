@@ -1,54 +1,24 @@
-@import '../../assets/scss/variables';
-@import '../../assets/scss/mixins';
-
 .pagination {
-  @include margin-top(2);
   display: flex;
+  justify-content: space-between;
+  margin-top: 32px;
+  font-weight: 600;
+}
 
-  &__prev {
-    width: 50%;
-    text-align: left;
+.pagination__prev-link,
+.pagination__next-link {
+  text-decoration: none;
+  color: var(--link);
 
-    &-link {
-      color: $color-secondary;
-      font-size: 26px;
-      font-weight: bold;
-
-      &:hover,
-      &:focus {
-        color: $color-primary;
-      }
-
-      &--disable {
-        pointer-events: none;
-        color: lighten($color-gray, 20%);
-      }
-
-    }
-
+  &:hover,
+  &:focus-visible {
+    color: var(--accent);
   }
+}
 
-  &__next {
-    width: 50%;
-    text-align: right;
-
-    &-link {
-      color: $color-secondary;
-      font-size: 26px;
-      font-weight: bold;
-
-      &:hover,
-      &:focus {
-        color: $color-primary;
-      }
-
-      &--disable {
-        pointer-events: none;
-        color: lighten($color-gray, 20%);
-      }
-
-    }
-
-  }
-
+.pagination__prev-link--disable,
+.pagination__next-link--disable {
+  pointer-events: none;
+  color: var(--ink-muted);
+  opacity: 0.5;
 }

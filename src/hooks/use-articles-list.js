@@ -11,6 +11,7 @@ const useArticlesList = () => {
         ) {
           edges {
             node {
+              timeToRead
               fields {
                 slug
                 categorySlug

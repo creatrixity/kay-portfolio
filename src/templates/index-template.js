@@ -5,7 +5,8 @@ import Layout from '../components/Layout';
 import { useSiteMetadata } from '../hooks';
 import type { PageContext, AllMarkdownRemark } from '../types';
 import Landing from '../components/Landing';
-import { LandingProvider } from '../hooks/useLanding';
+import siteConfig from '../../config';
+import { homeGraph } from '../components/Layout/seo';
 
 type Props = {
   data: AllMarkdownRemark,
@@ -17,13 +18,11 @@ const IndexTemplate = ({ pageContext }: Props) => {
 
   const { currentPage } = pageContext;
 
-  const pageTitle = currentPage > 0 ? `Posts - Page ${currentPage} - ${siteTitle}` : siteTitle;
+  const pageTitle = currentPage > 0 ? `Page ${currentPage} - ${siteTitle}` : siteConfig.seo.homeTitle;
 
   return (
-    <Layout title={pageTitle} description={siteSubtitle}>
-      <LandingProvider>
-        <Landing />
-      </LandingProvider>
+    <Layout title={pageTitle} description={siteSubtitle} headerVariant="overlay" type="profile" jsonLd={homeGraph()}>
+      <Landing />
     </Layout>
   );
 };

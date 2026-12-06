@@ -1,0 +1,93 @@
+/* Code blocks: a dark-green "plate" in every theme, coloured from the site palette. */
+pre[class*='language-'],
+code[class*='language-'] {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--code-ink);
+  background: none;
+  text-shadow: none;
+  white-space: pre;
+  word-spacing: normal;
+  word-break: normal;
+  tab-size: 2;
+  hyphens: none;
+}
+
+.gatsby-highlight {
+  margin: 0 0 1.5em;
+  border-radius: var(--radius);
+  background: var(--code-bg);
+  overflow: auto;
+  border-left: 3px solid var(--accent);
+}
+
+pre[class*='language-'] {
+  margin: 0;
+  padding: 18px 20px;
+  overflow: auto;
+  background: var(--code-bg);
+  border: 0;
+  box-shadow: none;
+}
+
+:not(pre) > code[class*='language-'] {
+  color: var(--ink);
+  background: var(--paper-2);
+  padding: 0.1em 0.35em;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  white-space: break-spaces;
+}
+
+.token.comment,
+.token.prolog,
+.token.doctype,
+.token.cdata {
+  color: var(--code-comment);
+  font-style: italic;
+}
+
+.token.punctuation,
+.token.operator {
+  color: var(--code-punct);
+}
+
+.token.keyword,
+.token.tag,
+.token.selector,
+.token.important,
+.token.atrule {
+  color: var(--code-keyword);
+}
+
+.token.string,
+.token.char,
+.token.attr-value,
+.token.regex,
+.token.url {
+  color: var(--code-string);
+}
+
+.token.function,
+.token.class-name,
+.token.attr-name,
+.token.builtin {
+  color: var(--code-fn);
+}
+
+.token.number,
+.token.boolean,
+.token.constant,
+.token.symbol,
+.token.property {
+  color: var(--code-number);
+}
+
+.token.deleted {
+  color: var(--code-keyword);
+}
+
+.token.inserted {
+  color: var(--code-string);
+}

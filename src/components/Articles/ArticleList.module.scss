@@ -1,0 +1,122 @@
+@import '../../assets/scss/variables';
+@import '../../assets/scss/mixins';
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--rule);
+}
+
+.item {
+  padding: 32px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  margin: 0 0 10px;
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+
+  > * + *::before {
+    content: '·';
+    margin-right: 14px;
+    color: var(--rule);
+  }
+}
+
+.category {
+  color: var(--ink-muted);
+  text-decoration: none;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--accent);
+  }
+}
+
+.series {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.title {
+  font-size: clamp(24px, 3vw, 32px);
+  line-height: 1.2;
+  margin-bottom: 10px;
+
+  a {
+    color: var(--ink);
+    text-decoration: none;
+    background-image: linear-gradient(var(--accent), var(--accent));
+    background-size: 0 2px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    transition: background-size 0.25s var(--ease), color 0.15s var(--ease);
+
+    &:hover,
+    &:focus-visible {
+      color: var(--ink);
+      background-size: 100% 2px;
+    }
+  }
+}
+
+.desc {
+  max-width: var(--measure);
+  margin: 0;
+  font-size: 18px;
+  color: var(--ink-soft);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.parts {
+  margin-top: 14px;
+  font-size: 16px;
+
+  summary {
+    cursor: pointer;
+    width: fit-content;
+    color: var(--link);
+    font-weight: 600;
+
+    &:hover {
+      color: var(--accent);
+    }
+  }
+
+  ol {
+    list-style: none;
+    margin: 12px 0 0;
+    padding: 0 0 0 16px;
+    border-left: 2px solid var(--accent);
+  }
+
+  li {
+    margin: 6px 0;
+  }
+
+  a {
+    color: var(--ink-soft);
+    text-decoration: none;
+
+    &:hover,
+    &:focus-visible {
+      color: var(--accent);
+    }
+  }
+}
+
+.partNo {
+  font-weight: 600;
+  color: var(--ink);
+}

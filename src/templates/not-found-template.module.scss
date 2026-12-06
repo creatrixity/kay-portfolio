@@ -1,0 +1,38 @@
+.leaf {
+  max-width: 760px;
+  padding-top: 72px;
+  text-align: center;
+}
+
+.title {
+  margin: 4px 0 18px;
+  font-size: clamp(38px, 6vw, 64px);
+  line-height: 1.08;
+}
+
+.body {
+  max-width: 30em;
+  margin: 0 auto 30px;
+  font-size: 21px;
+  color: var(--ink-soft);
+}
+
+.links {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 16px 36px;
+  margin: 0 0 40px;
+}
+
+.note {
+  display: flex;
+  justify-content: center;
+  font-family: var(--font-serif);
+  font-size: 16px;
+  color: var(--ink-muted);
+}
+
+.mirror {
+  margin-top: 72px;
+}

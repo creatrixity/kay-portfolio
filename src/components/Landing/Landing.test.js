@@ -5,7 +5,6 @@ import { StaticQuery, useStaticQuery } from 'gatsby';
 import siteMetadata from '../../../jest/__fixtures__/site-metadata';
 import allMarkdownRemark from '../../../jest/__fixtures__/all-markdown-remark';
 import pageContext from '../../../jest/__fixtures__/page-context';
-import { LandingProvider } from '../../hooks/useLanding';
 import Landing from './Landing';
 
 describe('Landing', () => {
@@ -26,9 +25,7 @@ describe('Landing', () => {
   it('renders correctly', () => {
     const tree = renderer
       .create(
-        <LandingProvider>
-          <Landing {...props} />
-        </LandingProvider>
+        <Landing {...props} />
       )
       .toJSON();
     expect(tree).toMatchSnapshot();

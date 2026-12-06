@@ -2,8 +2,7 @@
 import React from 'react';
 import { graphql } from 'gatsby';
 import Layout from '../components/Layout';
-import Sidebar from '../components/Sidebar';
-import Feed from '../components/Feed';
+import ArticleList from '../components/Articles/ArticleList';
 import Page from '../components/Page';
 import Pagination from '../components/Pagination';
 import { useSiteMetadata } from '../hooks';
@@ -30,10 +29,9 @@ const CategoryTemplate = ({ data, pageContext }: Props) => {
   const pageTitle = currentPage > 0 ? `${category} - Page ${currentPage} - ${siteTitle}` : `${category} - ${siteTitle}`;
 
   return (
-    <Layout title={pageTitle} description={siteSubtitle}>
-      <Sidebar />
-      <Page title={category}>
-        <Feed edges={edges} />
+    <Layout title={pageTitle} description={siteSubtitle} noindex>
+      <Page mark="§ Category" title={category}>
+        <ArticleList edges={edges} />
         <Pagination
           prevPagePath={prevPagePath}
           nextPagePath={nextPagePath}
@@ -55,6 +53,7 @@ export const query = graphql`
       ){
       edges {
         node {
+          timeToRead
           fields {
             categorySlug
             slug

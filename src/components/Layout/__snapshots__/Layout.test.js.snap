@@ -4,6 +4,229 @@ exports[`Layout renders correctly 1`] = `
 <div
   className="layout"
 >
-  test
+  <a
+    className="skip"
+    href="#main"
+  >
+    Skip to content
+  </a>
+  <header
+    className="header header--paper"
+  >
+    <div
+      className="container inner"
+    >
+      <a
+        aria-label="Caleb Mathew, home"
+        className="logo"
+        href="/"
+      >
+        <svg
+          className="logoSvg"
+          height="24"
+          viewBox="0 0 76 40"
+          width="46"
+        >
+          <title>
+            Caleb Mathew
+          </title>
+          <path
+            d="M74.2402 18.0147L58.0882 1.86275C56.7647 0.539217 54.6078 0.539217 53.2843 1.86275L23.3824 31.7647L12.0588 20.5637L32.9902 0H23.2843L6.37255 15.6373V0H0V39.7059H6.37255V25.2451L20.5392 38.9951C21.201 39.6569 22.2794 40 23.1618 40C24.0441 40 25 39.6569 25.6618 38.9951L55.6373 9.09314L67.0098 20.2941L47.4755 39.7059H57.0833L74.2402 22.6961C74.8775 22.0588 75.2451 21.2745 75.2451 20.3676C75.2206 19.4608 74.8775 18.652 74.2402 18.0147Z"
+            fill="currentColor"
+          />
+          <path
+            d="M58.9216 17.1569C57.5735 15.8333 55.4412 15.7108 54.1176 17.0343L31.5931 39.7059H41.152L58.9461 21.8382C60.2696 20.4902 60.2451 18.4804 58.9216 17.1569Z"
+            fill="currentColor"
+          />
+        </svg>
+      </a>
+      <nav
+        aria-label="Main"
+        className="nav"
+      >
+        <ul
+          className="list"
+        >
+          <li>
+            <a
+              className="link"
+              href="/test/1/"
+              partiallyActive={true}
+            >
+              Test label 1
+            </a>
+          </li>
+          <li>
+            <a
+              className="link"
+              href="/test/2/"
+              partiallyActive={true}
+            >
+              Test label 2
+            </a>
+          </li>
+          <li>
+            <a
+              className="link"
+              href="/test/3/"
+              partiallyActive={true}
+            >
+              Test label 3
+            </a>
+          </li>
+        </ul>
+        <a
+          className="cta"
+          href="https://www.linkedin.com/in/undefined"
+          rel="noopener noreferrer"
+          target="_blank"
+        >
+          LinkedIn
+          <span
+            aria-hidden="true"
+          >
+             ↗
+          </span>
+        </a>
+      </nav>
+      <details
+        className="mobile"
+      >
+        <summary
+          className="menuButton"
+        >
+          <span>
+            Menu
+          </span>
+        </summary>
+        <div
+          className="sheet"
+        >
+          <ul>
+            <li>
+              <a
+                className="sheetLink"
+                href="/test/1/"
+                partiallyActive={true}
+              >
+                Test label 1
+              </a>
+            </li>
+            <li>
+              <a
+                className="sheetLink"
+                href="/test/2/"
+                partiallyActive={true}
+              >
+                Test label 2
+              </a>
+            </li>
+            <li>
+              <a
+                className="sheetLink"
+                href="/test/3/"
+                partiallyActive={true}
+              >
+                Test label 3
+              </a>
+            </li>
+            <li>
+              <a
+                className="sheetLink"
+                href="https://www.linkedin.com/in/undefined"
+                rel="noopener noreferrer"
+                target="_blank"
+              >
+                LinkedIn ↗
+              </a>
+            </li>
+          </ul>
+        </div>
+      </details>
+    </div>
+  </header>
+  <main
+    className="main"
+    id="main"
+  >
+    test
+  </main>
+  <footer
+    className="footer"
+  >
+    <div
+      className="container inner"
+    >
+      <a
+        aria-label="Caleb Mathew, home"
+        className="mark"
+        href="/"
+      >
+        <svg
+          className="markSvg"
+          viewBox="0 0 76 40"
+        >
+          <title>
+            Caleb Mathew
+          </title>
+          <path
+            d="M74.2402 18.0147L58.0882 1.86275C56.7647 0.539217 54.6078 0.539217 53.2843 1.86275L23.3824 31.7647L12.0588 20.5637L32.9902 0H23.2843L6.37255 15.6373V0H0V39.7059H6.37255V25.2451L20.5392 38.9951C21.201 39.6569 22.2794 40 23.1618 40C24.0441 40 25 39.6569 25.6618 38.9951L55.6373 9.09314L67.0098 20.2941L47.4755 39.7059H57.0833L74.2402 22.6961C74.8775 22.0588 75.2451 21.2745 75.2451 20.3676C75.2206 19.4608 74.8775 18.652 74.2402 18.0147Z"
+            fill="currentColor"
+          />
+          <path
+            d="M58.9216 17.1569C57.5735 15.8333 55.4412 15.7108 54.1176 17.0343L31.5931 39.7059H41.152L58.9461 21.8382C60.2696 20.4902 60.2451 18.4804 58.9216 17.1569Z"
+            fill="currentColor"
+          />
+        </svg>
+      </a>
+      <p
+        className="imprint"
+      >
+        Set in EB Garamond & Gill Sans · Made in Berlin
+         
+        <span
+          aria-hidden="true"
+        >
+          ·
+        </span>
+         
+        Test copyright
+      </p>
+      <ul
+        className="links"
+      >
+        <li>
+          <a
+            href="https://github.com/#"
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            GitHub
+          </a>
+        </li>
+        <li>
+          <a
+            href="https://www.twitter.com/#"
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            Twitter
+          </a>
+        </li>
+        <li>
+          <a
+            href="mailto:#"
+          >
+            Email
+          </a>
+        </li>
+      </ul>
+    </div>
+  </footer>
+  <div
+    aria-live="polite"
+    className="region"
+    role="status"
+  />
 </div>
 `;

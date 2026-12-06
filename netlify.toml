@@ -1,6 +1,9 @@
+# Netlify builds the site from source on every push to master.
+# Gatsby 2 needs Node 16; npm (not Yarn) uses package-lock.json.
 [build]
   publish = "public"
-  command = "npm build"
+  command = "npm run build"
+
 [build.environment]
-  YARN_VERSION = "1.3.2"
-  YARN_FLAGS = "--no-ignore-optional"
+  NODE_VERSION = "16"
+  NPM_FLAGS = "--legacy-peer-deps"

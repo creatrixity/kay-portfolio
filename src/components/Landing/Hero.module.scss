@@ -1,0 +1,367 @@
+@import '../../assets/scss/variables';
+@import '../../assets/scss/mixins';
+
+// Papyrus hero: a full-width sheet of woven reed laid on the umber ground, frayed along its top
+// and bottom edges. Dark ink on papyrus; the headline steps up in contrast to the red punchline.
+.hero {
+  --hero-ink: #1a120a;
+  --hero-soft: #21180e;
+  --hero-muted: #5b4a35;
+  --hero-step-1: #4a3a27;
+  --hero-step-2: #2b2015;
+  --hero-red: var(--rubric-on-papyrus);
+  --accent: var(--hero-red);
+
+  position: relative;
+  color: var(--hero-ink);
+  padding: calc(var(--header-h) + 56px) 0 84px;
+  filter: drop-shadow(0 18px 22px rgba(0, 0, 0, 0.45)) drop-shadow(0 2px 2px rgba(0, 0, 0, 0.3));
+
+  @include respond-to('small') {
+    padding: calc(var(--header-h) + 28px) 0 64px;
+  }
+
+  // The sheet: crossed reed fibres, strip seams, stains, flecks and warm edge wear.
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-color: #dfc58c;
+    background-image: radial-gradient(140% 120% at 45% 40%, transparent 58%, rgba(110, 70, 24, 0.3) 100%),
+      url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='1600'%20height='900'%3E%3Cfilter%20id='b'%20x='0'%20y='0'%20width='100%25'%20height='100%25'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='.006'%20numOctaves='5'%20seed='14'/%3E%3CfeColorMatrix%20values='0%200%200%200%20.4%200%200%200%200%20.25%200%200%200%200%20.09%200%200%200%201.3%20-.62'/%3E%3C/filter%3E%3Crect%20width='100%25'%20height='100%25'%20filter='url%28%23b%29'/%3E%3C/svg%3E"),
+      repeating-linear-gradient(180deg, transparent 0 29px, rgba(92, 62, 24, 0.2) 29px 31px, rgba(255, 240, 200, 0.12) 31px 33px, transparent 33px 61px),
+    repeating-linear-gradient(180deg, transparent 0 44px, rgba(92, 62, 24, 0.14) 44px 46px, transparent 46px 97px),
+    repeating-linear-gradient(90deg, transparent 0 57px, rgba(92, 62, 24, 0.07) 57px 59px, transparent 59px 113px),
+      url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='1600'%20height='900'%3E%3Cfilter%20id='h'%20x='0'%20y='0'%20width='100%25'%20height='100%25'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='.002%20.9'%20numOctaves='2'%20seed='13'/%3E%3CfeColorMatrix%20values='0%200%200%200%20.98%200%200%200%200%20.92%200%200%200%200%20.76%200%200%200%201.6%20-.85'/%3E%3C/filter%3E%3Crect%20width='100%25'%20height='100%25'%20filter='url%28%23h%29'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='1600'%20height='900'%3E%3Cfilter%20id='h'%20x='0'%20y='0'%20width='100%25'%20height='100%25'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='.003%20.42'%20numOctaves='3'%20seed='3'/%3E%3CfeColorMatrix%20values='0%200%200%200%20.38%200%200%200%200%20.27%200%200%200%200%20.12%200%200%200%201.9%20-.78'/%3E%3C/filter%3E%3Crect%20width='100%25'%20height='100%25'%20filter='url%28%23h%29'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='1600'%20height='900'%3E%3Cfilter%20id='v'%20x='0'%20y='0'%20width='100%25'%20height='100%25'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='.42%20.003'%20numOctaves='2'%20seed='8'/%3E%3CfeColorMatrix%20values='0%200%200%200%20.4%200%200%200%200%20.29%200%200%200%200%20.13%200%200%200%201.2%20-.62'/%3E%3C/filter%3E%3Crect%20width='100%25'%20height='100%25'%20filter='url%28%23v%29'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='300'%20height='300'%3E%3Cfilter%20id='p'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='.7'%20numOctaves='1'%20seed='5'%20stitchTiles='stitch'/%3E%3CfeColorMatrix%20values='0%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%200%20-2.6%201.55'/%3E%3CfeComponentTransfer%3E%3CfeFuncA%20type='discrete'%20tableValues='0%200%200%200%200%200%200%200%200%20.55%20.85'/%3E%3C/feComponentTransfer%3E%3CfeColorMatrix%20values='0%200%200%200%20.22%200%200%200%200%20.14%200%200%200%200%20.06%200%200%200%201%200'/%3E%3C/filter%3E%3Crect%20width='100%25'%20height='100%25'%20filter='url%28%23p%29'/%3E%3C/svg%3E"),
+      linear-gradient(180deg, #e6d09b 0%, #dfc58c 40%, #e3cb93 70%, #d9bd80 100%);
+    background-size: auto, cover, auto, auto, auto, cover, cover, cover, 300px 300px, auto;
+    background-repeat: no-repeat, no-repeat, repeat, repeat, repeat, no-repeat, no-repeat, no-repeat, repeat, no-repeat;
+    // Frayed top and bottom edges (repeating strips) around a solid middle.
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='1250'%20height='48'%3E%3Cfilter%20id='e'%20x='-5%25'%20y='-20%25'%20width='110%25'%20height='140%25'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='.012%20.09'%20numOctaves='4'%20seed='9'%20stitchTiles='stitch'%20result='t'/%3E%3CfeDisplacementMap%20in='SourceGraphic'%20in2='t'%20scale='20'%20xChannelSelector='R'%20yChannelSelector='G'/%3E%3C/filter%3E%3Crect%20x='-60'%20y='12'%20width='1370'%20height='80'%20fill='%23000'%20filter='url%28%23e%29'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='1250'%20height='48'%3E%3Cfilter%20id='e'%20x='-5%25'%20y='-20%25'%20width='110%25'%20height='140%25'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='.012%20.09'%20numOctaves='4'%20seed='4'%20stitchTiles='stitch'%20result='t'/%3E%3CfeDisplacementMap%20in='SourceGraphic'%20in2='t'%20scale='22'%20xChannelSelector='R'%20yChannelSelector='G'/%3E%3C/filter%3E%3Crect%20x='-60'%20y='-40'%20width='1370'%20height='74'%20fill='%23000'%20filter='url%28%23e%29'/%3E%3C/svg%3E"), linear-gradient(#000, #000);
+    -webkit-mask-size: 1250px 48px, 1250px 48px, 100% calc(100% - 94px);
+    -webkit-mask-position: 0 0, 0 100%, 0 47px;
+    -webkit-mask-repeat: repeat-x, repeat-x, no-repeat;
+    mask-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='1250'%20height='48'%3E%3Cfilter%20id='e'%20x='-5%25'%20y='-20%25'%20width='110%25'%20height='140%25'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='.012%20.09'%20numOctaves='4'%20seed='9'%20stitchTiles='stitch'%20result='t'/%3E%3CfeDisplacementMap%20in='SourceGraphic'%20in2='t'%20scale='20'%20xChannelSelector='R'%20yChannelSelector='G'/%3E%3C/filter%3E%3Crect%20x='-60'%20y='12'%20width='1370'%20height='80'%20fill='%23000'%20filter='url%28%23e%29'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='1250'%20height='48'%3E%3Cfilter%20id='e'%20x='-5%25'%20y='-20%25'%20width='110%25'%20height='140%25'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='.012%20.09'%20numOctaves='4'%20seed='4'%20stitchTiles='stitch'%20result='t'/%3E%3CfeDisplacementMap%20in='SourceGraphic'%20in2='t'%20scale='22'%20xChannelSelector='R'%20yChannelSelector='G'/%3E%3C/filter%3E%3Crect%20x='-60'%20y='-40'%20width='1370'%20height='74'%20fill='%23000'%20filter='url%28%23e%29'/%3E%3C/svg%3E"), linear-gradient(#000, #000);
+    mask-size: 1250px 48px, 1250px 48px, 100% calc(100% - 94px);
+    mask-position: 0 0, 0 100%, 0 47px;
+    mask-repeat: repeat-x, repeat-x, no-repeat;
+  }
+}
+
+:global(html[data-mode='pixel']) .hero {
+  filter: none;
+  --hero-ink: #000;
+  --hero-soft: #1a1a6b;
+  --hero-muted: #3b3b9a;
+  --hero-step-1: #6b6bbf;
+  --hero-step-2: #3b3b9a;
+  --hero-red: #ff0044;
+}
+
+:global(html[data-mode='pixel']) .hero::before {
+  background: #fff8d6;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+.inner {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr) 170px;
+  column-gap: 28px;
+
+  @include respond-to('medium') {
+    grid-template-columns: 112px minmax(0, 1fr);
+  }
+
+  @include respond-to('small') {
+    grid-template-columns: 58px minmax(0, 1fr);
+    column-gap: 10px;
+  }
+}
+
+// Hanging initial: set in the margin so every line of text shares one left edge.
+.versal {
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: end;
+  font-family: var(--font-blackletter);
+  color: var(--hero-red);
+  font-size: 222px;
+  line-height: 0.74;
+  margin-top: -6px;
+  user-select: none;
+
+  @include respond-to('medium') {
+    font-size: 168px;
+  }
+
+  @include respond-to('small') {
+    font-size: 92px;
+    margin-top: -4px;
+  }
+}
+
+.copy {
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+}
+
+.thesis {
+  margin: 0;
+  max-width: 13em;
+  font-family: var(--font-serif);
+  font-weight: 500;
+  font-size: clamp(32px, 4.2vw, 58px);
+  line-height: 1.06;
+  letter-spacing: -0.005em;
+  color: var(--hero-ink);
+  // a faint ink spread, as if pressed into the reed
+  text-shadow: 0 0 0.7px rgba(26, 18, 10, 0.55);
+}
+
+.line {
+  display: block;
+
+  &:nth-child(1) {
+    color: var(--hero-step-1);
+  }
+
+  &:nth-child(2) {
+    color: var(--hero-step-2);
+  }
+}
+
+.punch {
+  color: var(--hero-red);
+}
+
+// Letters and words not yet revealed keep their space, so the layout never shifts.
+.ghost,
+.pending {
+  visibility: hidden;
+}
+
+// The initial inks into the parchment.
+.inked {
+  animation: ink 1.3s cubic-bezier(0.3, 0, 0.2, 1) both;
+}
+
+@keyframes ink {
+  from {
+    opacity: 0;
+    filter: blur(9px);
+    transform: scale(1.06);
+  }
+  45% {
+    opacity: 0.7;
+    filter: blur(3px);
+  }
+  to {
+    opacity: 1;
+    filter: none;
+    transform: none;
+  }
+}
+
+// Line 1: each word is pressed into the page, from a soft ink bloom to a sharp impression.
+.word {
+  display: inline-block;
+}
+
+.impressed {
+  animation: impress 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes impress {
+  from {
+    opacity: 0;
+    filter: blur(5px);
+    transform: scale(1.07);
+  }
+  60% {
+    opacity: 1;
+    filter: blur(0.6px);
+    transform: scale(0.995);
+  }
+  to {
+    opacity: 1;
+    filter: none;
+    transform: none;
+  }
+}
+
+// Line 2: a teleprinter's block cursor.
+.blockCursor {
+  display: inline-block;
+  width: 0.5em;
+  height: 0.8em;
+  margin-left: 0.04em;
+  margin-right: -0.54em;
+  vertical-align: -0.06em;
+  background: currentColor;
+  opacity: 0.55;
+}
+
+// Line 3: a thin web cursor, which keeps blinking once the line is set.
+.webCursor,
+.punchDone::after {
+  content: '';
+  display: inline-block;
+  width: 0.05em;
+  height: 0.78em;
+  margin-left: 0.04em;
+  margin-right: -0.09em;
+  vertical-align: -0.03em;
+  background: var(--hero-red);
+}
+
+.punchDone::after {
+  margin-left: 0.06em;
+  animation: blink 1s steps(1) 0.4s infinite;
+}
+
+.punch {
+  color: var(--hero-red);
+}
+
+.appear {
+  animation: rise 0.7s var(--ease) both;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.ref {
+  font-family: var(--font);
+  font-size: 0.24em;
+  font-weight: 400;
+  color: var(--hero-red);
+  text-decoration: none;
+  vertical-align: 1.9em;
+  margin-left: 0.2em;
+  line-height: 0;
+}
+
+.notes {
+  grid-column: 3;
+  grid-row: 1;
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 19px;
+  color: var(--hero-soft);
+
+  li + li {
+    margin-top: 58px;
+  }
+
+  @include respond-to('medium') {
+    grid-column: 2;
+    grid-row: 2;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 20px;
+    margin-top: 16px;
+    font-size: 16px;
+
+    li + li {
+      margin-top: 0;
+    }
+  }
+}
+
+.noteNo {
+  font-family: var(--font);
+  font-style: normal;
+  font-size: 13px;
+  color: var(--hero-red);
+  margin-right: 6px;
+}
+
+.noteDetail {
+  display: block;
+  margin: 2px 0 0 18px;
+  font-family: var(--font);
+  font-style: normal;
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--hero-muted);
+
+  @include respond-to('medium') {
+    display: inline;
+    margin-left: 6px;
+  }
+}
+
+.lead {
+  grid-column: 2;
+  max-width: 31em;
+  margin: 32px 0 26px;
+  font-size: 21px;
+  line-height: 1.5;
+  color: var(--hero-soft);
+
+  @include respond-to('small') {
+    font-size: 18px;
+    margin-top: 24px;
+  }
+}
+
+.smallCaps {
+  font-family: var(--font-serif);
+  font-variant: small-caps;
+  font-size: 1.15em;
+  letter-spacing: 0.06em;
+  color: var(--hero-ink);
+}
+
+.cta {
+  grid-column: 2;
+  justify-self: start;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 10px;
+  font-family: var(--font-serif);
+  font-variant: small-caps;
+  letter-spacing: 0.07em;
+  font-size: 23px;
+  color: var(--hero-ink);
+  text-decoration: none;
+
+  .ctaText {
+    border-bottom: 1px solid currentColor;
+    padding-bottom: 1px;
+  }
+
+  &:hover,
+  &:focus-visible {
+    color: var(--hero-red);
+  }
+}
+
+.fist {
+  color: var(--hero-red);
+  font-variant: normal;
+}

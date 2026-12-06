@@ -1,0 +1,241 @@
+@import '../../assets/scss/variables';
+@import '../../assets/scss/mixins';
+
+// An oval wall mirror framed in oak bark: rough, furrowed and muted towards the parchment browns,
+// with a dark wooden lip round old silvered glass, a little wooden tag at the crest and a knot
+// at the foot that pauses the rotation.
+.mirror {
+  --bark: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='460'%20height='560'%3E%3Cfilter%20id='b'%20x='0'%20y='0'%20width='100%25'%20height='100%25'%20color-interpolation-filters='sRGB'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='0.05%200.006'%20numOctaves='5'%20seed='4'%20result='n'/%3E%3CfeTurbulence%20type='turbulence'%20baseFrequency='.02%20.05'%20numOctaves='2'%20seed='7'%20result='c'/%3E%3CfeComposite%20in='n'%20in2='c'%20operator='arithmetic'%20k2='1'%20k3='.35'%20result='m'/%3E%3CfeColorMatrix%20in='m'%20type='matrix'%20values='0%200%200%200%200%200%200%200%200%200%200%200%200%200%200%202.2%200%200%200%20-.65'%20result='h'/%3E%3CfeDiffuseLighting%20in='h'%20surfaceScale='10'%20diffuseConstant='1.15'%20lighting-color='%23f2dcb6'%20result='lit'%3E%3CfeDistantLight%20azimuth='225'%20elevation='45'/%3E%3C/feDiffuseLighting%3E%3CfeComponentTransfer%20in='lit'%20result='soft'%3E%3CfeFuncR%20type='linear'%20slope='0.55'%20intercept='0.38'/%3E%3CfeFuncG%20type='linear'%20slope='0.55'%20intercept='0.38'/%3E%3CfeFuncB%20type='linear'%20slope='0.55'%20intercept='0.38'/%3E%3C/feComponentTransfer%3E%3CfeFlood%20flood-color='%239a7850'%20result='base'/%3E%3CfeBlend%20in='soft'%20in2='base'%20mode='multiply'/%3E%3C/filter%3E%3Crect%20width='100%25'%20height='100%25'%20filter='url%28%23b%29'/%3E%3C/svg%3E");
+  --lip: #3a2814;
+  --lip-hi: rgba(160, 125, 80, 0.55);
+  --tag-1: #c9ab7e;
+  --tag-2: #a8875c;
+  --glass-1: #e2e5df;
+  --glass-2: #c6cbc3;
+  --glass-3: #a7ada4;
+  --glass-ink: #22261f;
+  --glass-soft: #4c5148;
+  --frame: 40px;
+
+  position: relative;
+  width: min(400px, 88vw);
+  aspect-ratio: 44 / 54;
+  margin: 0 auto;
+  border-radius: 50%;
+  background-color: #8a6a44;
+  background-image: radial-gradient(ellipse at 32% 22%, rgba(255, 236, 200, 0.18), transparent 50%),
+    radial-gradient(ellipse at 70% 85%, rgba(30, 18, 6, 0.3), transparent 55%), var(--bark);
+  background-size: auto, auto, cover;
+  box-shadow: inset 0 0 0 1px rgba(30, 18, 6, 0.6), inset 0 3px 4px rgba(255, 236, 200, 0.25),
+    inset 0 -5px 8px rgba(20, 10, 4, 0.5), 0 3px 0 rgba(40, 25, 8, 0.15), 0 34px 50px -30px rgba(40, 25, 8, 0.6);
+
+  @include respond-to('small') {
+    --frame: 30px;
+  }
+
+  // Dark wooden lip where the bark meets the glass.
+  &::after {
+    content: '';
+    position: absolute;
+    inset: calc(var(--frame) - 4px);
+    border-radius: 50%;
+    box-shadow: 0 0 0 3px var(--lip), 0 0 0 5px var(--lip-hi), 0 0 0 7px rgba(30, 18, 6, 0.45);
+    pointer-events: none;
+  }
+}
+
+// Old silvered glass, foxed towards the rim.
+.glass {
+  position: absolute;
+  inset: var(--frame);
+  z-index: 1;
+  overflow: hidden;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 15% 15%;
+  color: var(--glass-ink);
+  background-image: radial-gradient(closest-side, transparent 62%, rgba(110, 88, 56, 0.35) 100%), url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='400'%20height='400'%3E%3Cfilter%20id='f'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='.02'%20numOctaves='3'%20seed='14'%20stitchTiles='stitch'/%3E%3CfeColorMatrix%20values='0%200%200%200%20.45%200%200%200%200%20.36%200%200%200%200%20.22%200%200%200%20.9%20-.45'/%3E%3C/filter%3E%3Crect%20width='100%25'%20height='100%25'%20filter='url%28%23f%29'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse at 38% 28%, var(--glass-1) 0%, var(--glass-2) 55%, var(--glass-3) 100%);
+  background-size: auto, 400px 400px, auto;
+  box-shadow: inset 0 10px 30px -6px rgba(0, 0, 0, 0.35), inset 0 -10px 24px -10px rgba(255, 255, 255, 0.5);
+
+  @include respond-to('small') {
+    padding: 14% 13%;
+  }
+}
+
+// A light sheen sweeps across the glass whenever a new fact appears.
+.sheen {
+  position: absolute;
+  inset: -30% -70%;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 42%, rgba(255, 255, 255, 0.45) 50%, rgba(255, 255, 255, 0.1) 54%, transparent 60%);
+  transform: translateX(-60%);
+  animation: sweep 1.6s var(--ease) 0.1s both;
+}
+
+@keyframes sweep {
+  to {
+    transform: translateX(60%);
+  }
+}
+
+// A small planed-wood tag pinned to the crest of the frame.
+.crest {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  left: 50%;
+  transform: translate(-50%, -40%) rotate(-1.5deg);
+  padding: 6px 18px 7px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, var(--tag-1), var(--tag-2));
+  box-shadow: inset 0 0 0 1px rgba(40, 26, 10, 0.55), 0 4px 8px -3px rgba(40, 25, 8, 0.55);
+  font-family: var(--font-serif);
+  font-variant: small-caps;
+  letter-spacing: 0.12em;
+  font-size: 16px;
+  line-height: 1;
+  color: #2e1f0b;
+  white-space: nowrap;
+
+  // two pins
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    width: 4px;
+    height: 4px;
+    margin-top: -2px;
+    border-radius: 50%;
+    background: #4a3418;
+  }
+
+  &::before {
+    left: 6px;
+  }
+
+  &::after {
+    right: 6px;
+  }
+}
+
+.content {
+  position: relative;
+  animation: arrive 0.6s var(--ease) both;
+  transition: opacity 0.45s var(--ease), filter 0.45s var(--ease), transform 0.45s var(--ease);
+}
+
+.leaving {
+  opacity: 0;
+  filter: blur(3px);
+  transform: translateY(-4px);
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    filter: blur(3px);
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    filter: none;
+    transform: none;
+  }
+}
+
+.text {
+  margin: 0 0 14px;
+  padding: 0;
+  border: 0;
+  font-family: var(--font-serif);
+  font-size: 22px;
+  line-height: 1.32;
+  text-align: center;
+  color: var(--glass-ink);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.4);
+
+  @include respond-to('small') {
+    font-size: 18px;
+  }
+}
+
+.pilcrow {
+  color: var(--accent);
+  margin-right: 0.25em;
+}
+
+.caption {
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  gap: 6px 14px;
+  flex-wrap: wrap;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 15px;
+  color: var(--glass-soft);
+}
+
+.source {
+  color: var(--glass-soft);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(76, 81, 72, 0.4);
+
+  &:hover,
+  &:focus-visible {
+    color: var(--accent);
+    border-bottom-color: currentColor;
+  }
+}
+
+.tag {
+  font-style: normal;
+  font-variant: small-caps;
+  letter-spacing: 0.1em;
+
+  &::before {
+    content: '·';
+    margin-right: 14px;
+  }
+}
+
+// A knot in the bark at the foot of the frame: pauses and resumes the rotation.
+.pause {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: calc(var(--frame) / 2);
+  transform: translate(-50%, 50%);
+  width: 30px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 9px;
+  line-height: 26px;
+  letter-spacing: -1px;
+  color: #e9dcc4;
+  background: radial-gradient(ellipse at 50% 45%, #2a1b0c 0 28%, #5a4128 40%, #7d5f3c 60%, #6a4f31 75%, rgba(106, 79, 49, 0) 76%);
+  box-shadow: none;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--accent);
+  }
+}
+
+:global(html[data-mode='pixel']) .mirror {
+  --bark: none;
+  background-color: #ffb800;
+  --glass-1: #d6f5ff;
+  --glass-2: #9fe6ff;
+  --glass-3: #6fd3ff;
+  --glass-ink: #000;
+  --glass-soft: #1a1a6b;
+}
