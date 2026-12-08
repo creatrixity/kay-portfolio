@@ -542,8 +542,8 @@ function dobRead(){const d=$('#dobD').value.replace(/\D/g,''),mo=$('#dobM').valu
   let iso='';if(d&&mo&&y.length===4){const dt=new Date(+y,+mo-1,+d);if(dt.getFullYear()===+y&&dt.getMonth()===+mo-1&&dt.getDate()===+d)iso=`${y}-${mo}-${String(+d).padStart(2,'0')}`}
   me.dob=iso;const f=$('#dobD').closest('.f');f.classList.remove('bad');f.querySelector('.err')?.remove();me.dirty=true;me.pending=true;me.editedAt=new Date().toISOString();autosave();saveLocal();rail();syncUI()}
 ['#dobD','#dobY'].forEach(q=>$(q).addEventListener('input',dobRead));$('#dobM').addEventListener('change',dobRead);
-let manualId=false;
-function disclose(){if(me.formerName)rv('rvFormerName',true);const showId=!!docs.id||!!me.id.number||manualId;rv('rvId',showId);$('#manualBtn').classList.toggle('hide',showId);
+let manualId=false;let ppReading=false;
+function disclose(){if(me.formerName)rv('rvFormerName',true);const showId=!ppReading&&(!!docs.id||!!me.id.number||manualId);rv('rvId',showId);$('#manualBtn').classList.toggle('hide',showId||ppReading);
   rv('rvFromPp',!!me.fromPassport);sigState();rv('rvDone',meDefs.every(d=>d.done()))}
 $('#manualBtn').onclick=()=>{manualId=true;disclose();setTimeout(()=>$('#idNumber').focus({preventScroll:true}),200)};
 $$('[data-k]').forEach(el=>el.addEventListener(el.tagName==='SELECT'||el.type==='checkbox'||el.type==='date'?'change':'input',()=>{
@@ -621,7 +621,7 @@ async function readPassport(){const d=docs.id;const box=$('#readBox');if(!d)retu
   if(!driveOk){manualId=true;disclose();return}
   const busy=t=>{box.className='reading';box.innerHTML=`<i class="ti ti-loader-2 spin" aria-hidden="true"></i><span>${t}</span>`};
   const fail=t=>{manualId=true;disclose();box.className='reading bad';box.innerHTML=`<i class="ti ti-alert-circle" aria-hidden="true"></i><span>${esc(t)}</span>`};
-  rv('rvRead',true);
+  rv('rvRead',true);ppReading=true;disclose();
   try{if(d.dirty){busy('Uploading your passport page…');const {bytes,mime}=await prepDoc(d);
       await api('saveDoc',{kind:'id',mime,b64:b64(bytes)});d.dirty=false;saveLocal(true);renderDocs()}
     busy('Reading your passport. This takes a few seconds.');
@@ -629,7 +629,8 @@ async function readPassport(){const d=docs.id;const box=$('#readBox');if(!d)retu
     if(!mrz)return fail('The two lines of <<< characters at the bottom of the passport could not be read. Type the passport number and expiry below, or upload a sharper photo.');
     const n=applyPassport(mrz);manualId=true;disclose();
     box.className='reading ok';box.innerHTML=`<i class="ti ti-sparkles" aria-hidden="true"></i><span>Filled ${n} details from your passport. Check the number and expiry below, then your name in About you.</span>`}
-  catch(e){fail(errText(e)+'. Type the passport number and expiry below.')}}
+  catch(e){fail(errText(e)+'. Type the passport number and expiry below.')}
+  finally{ppReading=false;disclose()}}
 
 /* signature: choose a method, then draw or upload, then show the result */
 let sigMode='';
