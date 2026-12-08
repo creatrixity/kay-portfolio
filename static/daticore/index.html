@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daticore records</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Overpass+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+/* VOICE: quiet, exact, a well-made settings page
+   IDEA: an integrations screen in a dark dashboard, where each part of a person's record is one integration to connect
+   PICTURE: the stacked sections themselves, each with an icon tile, unlocking in order
+   COLOUR and TYPE: Daticore system, monochrome, dark first; Archivo 14px, Archivo Expanded wordmark, Overpass Mono for data
+   LAYOUT: 232px sidebar, breadcrumb bar, one 560px column; sidebar slides in below 860px */
+:root{color-scheme:dark;
+--ground:light-dark(#FFFFFF,#121212);--sidebar:light-dark(#FAFAFA,#0C0C0C);--raised:light-dark(#F4F4F4,#1A1A1A);--field:light-dark(#FFFFFF,#161616);
+--solid:light-dark(#111111,#EDEDED);--on-solid:light-dark(#FFFFFF,#111111);--steel:#8A8A8A;
+--ink:light-dark(#111111,#EDEDED);--muted:light-dark(#5C5C5C,#9A9A9A);--lane:light-dark(#E3E3E3,#2A2A2A);--lane-strong:light-dark(#CFCFCF,#3A3A3A);
+--stop:light-dark(#B42318,#FF7A6E);--go:light-dark(#17704A,#4CC38A);
+--sans:"Archivo",Arial,sans-serif;--mono:"Overpass Mono","Courier New",monospace}
+@media (prefers-color-scheme:light){:root:not([data-theme=dark]){color-scheme:light}}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--ground);color:var(--ink);font:14px/1.45 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:inherit}
+.mono{font-family:var(--mono)}
+.hide{display:none!important}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:4px}
+.rv{display:grid;grid-template-rows:0fr;opacity:0;transform:translateY(-4px);transition:grid-template-rows .32s cubic-bezier(.2,.7,.2,1),opacity .2s ease,transform .32s cubic-bezier(.2,.7,.2,1)}
+.rv>.rvi{overflow:hidden;min-height:0;padding:3px;margin:-3px}
+.rv.open{grid-template-rows:1fr;opacity:1;transform:none}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}}
+@keyframes pop{0%{transform:scale(.7)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+@keyframes fadein{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+.side{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px;padding:14px 12px;background:var(--sidebar);border-right:1px solid var(--lane);z-index:20}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 6px 14px}
+.mark{width:28px;height:28px;border-radius:8px;background:var(--raised);border:1px solid var(--lane);display:grid;place-items:center;flex:none}
+.wm{font-stretch:125%;font-weight:800;font-size:15px;letter-spacing:-.01em}
+.nav{display:grid;gap:2px}
+.nav a{display:flex;align-items:center;gap:10px;height:34px;padding:0 10px;border-radius:4px;text-decoration:none;color:var(--muted);font-weight:500}
+.nav a i{font-size:17px;color:var(--steel)}
+.nav a:hover{background:var(--raised);color:var(--ink)}
+.nav a[aria-current=page]{background:var(--raised);color:var(--ink)}
+.nav a[aria-current=page] i{color:var(--ink)}
+.nav .cnt{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--muted)}
+.nav .ext{margin-left:auto;font-size:14px}
+.navh{font-size:11px;color:var(--muted);padding:14px 10px 4px;letter-spacing:.02em}
+.sfoot{margin-top:auto;display:grid;gap:10px;padding-top:12px;border-top:1px solid var(--lane)}
+.conn{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--muted);padding:0 6px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--steel);flex:none}.dot.ok{background:var(--go)}.dot.bad{background:var(--stop)}
+.user{display:grid;grid-template-columns:32px minmax(0,1fr);gap:10px;align-items:center;padding:4px 6px}
+.av{width:32px;height:32px;border-radius:50%;background:var(--raised);border:1px solid var(--lane);display:grid;place-items:center;font-family:var(--mono);font-size:12px;font-weight:600}
+.user b{display:block;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user>div>span{display:block;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.main{min-width:0;background:var(--ground)}
+.top{position:sticky;top:0;z-index:10;height:56px;display:flex;align-items:center;gap:12px;padding:0 28px;background:color-mix(in srgb,var(--ground) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--lane)}
+.crumb{font-size:16px;font-weight:600;display:flex;gap:8px;align-items:center;white-space:nowrap;overflow:hidden}
+.crumb span{color:var(--muted);font-weight:500}
+.menu{display:none;width:36px;height:36px;border-radius:6px;border:1px solid var(--lane-strong);background:none;cursor:pointer;place-items:center}
+.scrim{display:none}
+.content{max-width:608px;margin:0 auto;padding:28px 24px 96px}
+@media(max-width:860px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .side{position:fixed;left:0;top:0;bottom:0;width:260px;transform:translateX(-100%);transition:transform .28s cubic-bezier(.2,.7,.2,1)}
+  .side.open{transform:none;box-shadow:0 0 0 100vmax rgba(0,0,0,.45)}
+  .menu{display:grid}.top{padding:0 16px}.content{padding:20px 16px 80px}
+}
+</style>
+<div class="app">
+<aside class="side" id="side" aria-label="Main">
+  <div class="brand"><span class="mark" aria-hidden="true"><svg width="14" height="10" viewBox="0 0 14 10"><rect x="0" y="1" width="6" height="2.4" rx="1" fill="currentColor"/><rect x="8" y="1" width="6" height="2.4" rx="1" fill="currentColor"/><rect x="4" y="6.6" width="6" height="2.4" rx="1" fill="#8A8A8A"/></svg></span><span class="wm">Daticore</span></div>
+  <nav class="nav">
+    <a href="#me" data-nav="me"><i class="ti ti-user-circle" aria-hidden="true"></i>My details<span class="cnt" id="navMe"></span></a>
+    <a href="#company" data-nav="company"><i class="ti ti-building" aria-hidden="true"></i>Company<span class="cnt" id="navCo"></span></a>
+    <a href="#generate" data-nav="generate"><i class="ti ti-file-text" aria-hidden="true"></i>Incorporation checklist</a>
+  </nav>
+  <div class="navh">Shared</div>
+  <nav class="nav">
+    <a href="https://drive.google.com/drive/folders/1VdP41HNNnLK-2kAM_z8PDL_7-R4K24Nr" target="_blank" rel="noopener"><i class="ti ti-folder" aria-hidden="true"></i>Vault<i class="ti ti-arrow-up-right ext" aria-hidden="true"></i></a>
+    <a href="https://drive.google.com/file/d/1jQmli52CDhuXOr3ZiyIxEkTKxS4YgF6b/view" target="_blank" rel="noopener"><i class="ti ti-palette" aria-hidden="true"></i>Brand guide<i class="ti ti-arrow-up-right ext" aria-hidden="true"></i></a>
+  </nav>
+  <div class="sfoot">
+    <div class="conn"><span class="dot" id="connDot"></span><span id="connText">Connecting to the vault…</span></div>
+    <div class="user"><span class="av" id="av">··</span><div><b id="uName">Not filled in yet</b><span id="uMail">Start with My details</span></div></div>
+  </div>
+</aside>
+
+<div class="main">
+  <header class="top">
+    <button type="button" class="menu" id="menu" aria-label="Open menu" aria-controls="side" aria-expanded="false"><i class="ti ti-menu-2" aria-hidden="true"></i></button>
+    <div class="crumb"><span>Daticore</span><span>/</span><b id="crumb">My details</b></div>
+  </header>
+  <div class="content">
+
+<style>
+.banner{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--muted);border:1px solid var(--lane-strong);border-radius:8px;padding:10px 12px;margin:0 0 12px}
+.banner i{font-size:16px;margin-top:1px}.banner a{color:var(--ink)}
+.banner.err{border-color:var(--stop);color:var(--ink);align-items:center}.banner.err>.ti{color:var(--stop)}
+.intro{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin:0 0 6px}
+.intro p{margin:0;color:var(--muted);font-size:13px;max-width:44ch}
+.meter{display:grid;gap:6px;justify-items:end;flex:none}
+.meter b{font-family:var(--mono);font-size:12px;font-weight:500;color:var(--muted)}
+.meter .bar{width:96px;height:3px;background:var(--lane);border-radius:2px;overflow:hidden}.meter .bar i{display:block;height:100%;background:var(--ink);width:0;transition:width .4s cubic-bezier(.2,.7,.2,1)}
+.sec{padding:22px 0;border-bottom:1px solid var(--lane);scroll-margin-top:72px}
+.sh{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:12px;align-items:start}
+.tile{width:32px;height:32px;border-radius:8px;background:var(--raised);border:1px solid var(--lane);display:grid;place-items:center;color:var(--steel);font-size:17px;transition:color .25s}
+.tile.pop{animation:pop .42s cubic-bezier(.2,.7,.2,1)}
+.sec[data-state=done] .tile{color:var(--go)}
+.sec[data-state=on] .tile{color:var(--ink);border-color:var(--lane-strong)}
+.sh h2{font-size:15px;line-height:22px;font-weight:600;margin:5px 0 1px}
+.sd{font-size:13px;color:var(--muted);margin:0}
+.sd a{text-decoration:underline;text-underline-offset:2px;text-decoration-color:var(--lane-strong)}
+.sec[data-state=done] .sd{display:none}
+.ssum p{margin:2px 0 0;font-size:13px;color:var(--ink);overflow-wrap:anywhere}
+.edit{background:none;border:0;padding:4px 2px;margin-top:4px;font-size:13px;color:var(--muted);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.edit:hover{color:var(--ink)}
+.sec[data-state=locked]{opacity:.38}
+.sec[data-state=locked] .sh,.sec[data-state=locked] .sh *{cursor:not-allowed}
+.sec[data-state=todo] .sh{cursor:pointer}
+.sec[data-state=locked] .tile::after{content:""}
+.rule{border:0;border-top:1px dashed var(--lane);margin:16px 0 16px}
+.f{display:grid;gap:6px;margin-bottom:16px}
+.lr{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.f label,.lbl{font-size:13px;font-weight:500}
+.req::after{content:" *";color:var(--muted)}
+.hint{font-size:12px;color:var(--muted);margin:0}
+.act{background:none;border:0;padding:0;font-size:12px;color:var(--muted);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+input[type=text],input[type=email],input[type=tel],input[type=date],input[type=number],select,textarea{width:100%;height:40px;padding:0 12px;border:1px solid var(--lane-strong);border-radius:6px;background:var(--field);font-size:14px;color:var(--ink)}
+textarea{height:auto;min-height:76px;padding:10px 12px;resize:vertical}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:.8}
+input:hover,select:hover,textarea:hover{border-color:var(--muted)}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:none;border-color:var(--ink);box-shadow:0 0 0 3px color-mix(in srgb,var(--ink) 14%,transparent)}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:0 12px}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr)}}
+.dob{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,1.2fr);gap:8px}
+.err{color:var(--stop);font-size:12px;margin:0}
+.bad input,.bad select,.bad textarea,.bad .drop{border-color:var(--stop)}
+.btn{height:36px;padding:0 14px;border-radius:6px;border:1px solid var(--lane-strong);background:transparent;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--ink)}
+.btn:hover{border-color:var(--muted)}
+.btn.pri{background:var(--solid);border-color:var(--solid);color:var(--on-solid)}
+.btn.pri:hover{opacity:.9}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn i{font-size:15px}
+.cont-row{display:flex;gap:10px;align-items:center;margin-top:4px}
+.more{background:none;border:0;padding:6px 0;min-height:32px;font-size:13px;font-weight:500;cursor:pointer;display:inline-flex;gap:8px;align-items:center;color:var(--muted)}
+.more:hover{color:var(--ink)}
+.more::before{content:"+";font-family:var(--mono);width:18px;height:18px;display:grid;place-items:center;border:1px solid var(--lane-strong);border-radius:4px;transition:transform .25s}
+.more[aria-expanded=true]{color:var(--ink)}.more[aria-expanded=true]::before{content:"−";transform:rotate(180deg)}
+.chk{display:flex;gap:10px;align-items:center;min-height:40px;padding:0 12px;border:1px solid var(--lane-strong);border-radius:6px;cursor:pointer;font-size:14px}
+.chk input{width:16px;height:16px;accent-color:var(--ink)}
+.chk small{margin-left:auto;color:var(--muted);font-size:12px}
+.roles{border:0;padding:0;margin:0 0 16px;display:grid;gap:6px}
+.status{font-size:13px;color:var(--muted)}.status.ok{color:var(--go)}.status.bad{color:var(--stop)}
+.drop{display:grid;justify-items:center;gap:8px;text-align:center;border:1px dashed var(--lane-strong);border-radius:8px;padding:22px 16px;cursor:pointer;transition:border-color .2s,background .2s}
+.drop:hover,.drop.over{border-color:var(--muted);background:var(--raised)}
+.drop .ut{width:28px;height:28px;border-radius:6px;background:var(--raised);border:1px solid var(--lane);display:grid;place-items:center;color:var(--muted);font-size:15px}
+.drop p{margin:0;font-size:13px;color:var(--muted)}.drop p b{color:var(--ink);font-weight:600}
+.drop small{font-size:12px;color:var(--muted)}
+.file{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;border:1px solid var(--lane-strong);border-radius:8px;padding:10px 12px;animation:rise .35s both}
+.file .th{width:44px;height:44px;border-radius:6px;background:var(--raised);border:1px solid var(--lane);object-fit:cover;display:grid;place-items:center;font-family:var(--mono);font-size:11px;color:var(--muted)}
+.file b{display:block;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.file span{font-size:12px;color:var(--muted)}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
+.seg{display:flex;gap:8px;flex-wrap:wrap}.seg .btn[aria-pressed=true]{background:var(--solid);border-color:var(--solid);color:var(--on-solid)}
+.pad{position:relative;border:1px solid var(--lane-strong);border-radius:8px;background:#F7F7F7;touch-action:none;margin-top:10px}
+.pad canvas{display:block;width:100%;height:auto;aspect-ratio:10/3;cursor:crosshair;border-radius:8px}
+.padhint{position:absolute;left:14px;bottom:10px;color:#8A8A8A;font-size:12px;pointer-events:none}
+.pad::after{content:"";position:absolute;left:14px;right:14px;bottom:34%;border-bottom:1px dashed #C4C4C4;pointer-events:none}
+.sigcard{display:flex;gap:12px;align-items:center;justify-content:space-between;border:1px solid var(--lane-strong);border-radius:8px;padding:10px 12px;background:#F7F7F7}
+.sigcard img{max-height:52px;max-width:70%;animation:rise .35s both}
+.sigcard .btn{color:#111;border-color:#CFCFCF;background:#fff}
+.note{font-size:12px;color:var(--muted);margin:4px 0 0}
+.reading{display:flex;gap:10px;align-items:center;font-size:13px;border:1px solid var(--lane-strong);border-radius:8px;padding:10px 12px;margin:10px 0 4px;color:var(--ink)}
+.reading>.ti{font-size:17px;color:var(--steel);flex:none}.reading span{flex:1}
+.reading.ok>.ti{color:var(--go)}.reading.bad>.ti{color:var(--stop)}
+@keyframes spin{to{transform:rotate(360deg)}}.spin{animation:spin .9s linear infinite}
+.frompp{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--muted);margin:0 0 12px}.frompp .ti{font-size:14px;color:var(--go)}
+.filled{animation:flash 1.2s ease}@keyframes flash{0%{box-shadow:0 0 0 3px color-mix(in srgb,var(--go) 40%,transparent)}100%{box-shadow:0 0 0 0 transparent}}
+.donecard{display:grid;grid-template-columns:32px minmax(0,1fr);gap:12px;align-items:start;margin-top:22px;border:1px solid var(--lane-strong);border-radius:8px;padding:14px;animation:rise .4s both}
+.donecard .tile{color:var(--go)}.donecard b{display:block;font-size:15px;margin:5px 0 2px}.donecard span{font-size:13px;color:var(--muted)}
+input:disabled,select:disabled,textarea:disabled{background:var(--raised);color:var(--muted);border-style:dashed;cursor:not-allowed;-webkit-text-fill-color:var(--muted);opacity:1}
+input:disabled:hover,select:disabled:hover,textarea:disabled:hover{border-color:var(--lane-strong)}
+.chk.is-locked,.chk:has(input:disabled){background:var(--raised);color:var(--muted);border-style:dashed;cursor:not-allowed}
+.hint .ti{font-size:12px;vertical-align:-1px}
+.ro-mode .sb{grid-template-rows:1fr!important;opacity:1!important;transform:none!important}
+.ro-mode .cont-row,.ro-mode .edit,.ro-mode .more,.ro-mode #saveCo{display:none!important}
+.ro-mode .sec[data-state]{opacity:1}.ro-mode .ssum{display:none}.ro-mode .sec .sd{display:block!important}
+@media(max-width:860px){input[type=text],input[type=email],input[type=tel],input[type=date],input[type=number],select{height:44px;font-size:16px}textarea{font-size:16px}.btn{height:44px}.chk{min-height:44px}}
+</style>
+
+<section class="hide" id="nolink"><div class="intro" style="display:block;max-width:420px"><p><b>Open your personal link</b></p><p class="hint" id="nolinkText">This page needs the link Kay sent you on WhatsApp. It ends in ?m= and a code that is yours alone.</p></div></section>
+<section data-view="me">
+  <div class="banner hide" id="banner"><i class="ti ti-cloud-off" aria-hidden="true"></i><span id="bannerText"></span></div>
+  <div class="rv" id="rvSaveErr"><div class="rvi"><div class="banner err hide" id="saveErr" role="alert"><i class="ti ti-alert-triangle" aria-hidden="true"></i><span id="saveErrText" style="flex:1"></span><button type="button" class="btn" id="retrySave">Try again</button></div></div></div>
+  <div class="intro"><p id="meIntro">Start with your passport and most of this fills itself. Everything saves to your folder in the Daticore vault as you go.</p><div class="meter"><b id="meCount">0 of 5</b><span class="bar"><i id="meBar"></i></span></div></div>
+
+  <section class="sec" data-flow="me">
+    <header class="sh"><span class="tile"><i class="ti ti-id" aria-hidden="true"></i></span><div><h2>Passport</h2><p class="sd">Upload the photo page of your Nigerian passport. The page reads it and fills in your details for you.</p><div class="rv ssum"><div class="rvi"><p></p></div></div></div><button type="button" class="edit" hidden>Edit</button></header>
+    <div class="rv sb"><div class="rvi"><hr class="rule">
+      <div class="f" data-doc="id"><div class="lr"><span class="lbl req">Photo page</span><button type="button" class="act hide" data-replace="id">Replace</button></div></div>
+      <div class="rv" id="rvRead"><div class="rvi"><div class="reading" id="readBox" role="status" aria-live="polite"></div></div></div>
+      <button type="button" class="more" id="manualBtn">Type the passport details instead</button>
+      <div class="rv" id="rvId"><div class="rvi">
+        <div class="row" style="margin-top:8px">
+          <div class="f"><label class="req" for="idNumber">Passport number</label><input id="idNumber" type="text" data-k="id.number" class="mono" autocapitalize="characters" placeholder="A00000000"></div>
+          <div class="f"><label class="req" for="idExpiry">Expiry date</label><input id="idExpiry" type="date" data-k="id.expiry"></div>
+        </div>
+      </div></div>
+      <div class="cont-row" style="margin-top:8px"><button type="button" class="btn pri cont">Continue</button></div>
+    </div></div>
+  </section>
+
+  <section class="sec" data-flow="me">
+    <header class="sh"><span class="tile"><i class="ti ti-user" aria-hidden="true"></i></span><div><h2>About you</h2><p class="sd">Exactly as written in your passport. The lawyers check one against the other.</p><div class="rv ssum"><div class="rvi"><p></p></div></div></div><button type="button" class="edit" hidden>Edit</button></header>
+    <div class="rv sb"><div class="rvi"><hr class="rule">
+      <div class="rv" id="rvFromPp"><div class="rvi"><p class="frompp"><i class="ti ti-sparkles" aria-hidden="true"></i>Filled from your passport. Check each one.</p></div></div>
+      <div class="row">
+        <div class="f"><label class="req" for="surname">Surname</label><input id="surname" type="text" data-k="surname" autocomplete="family-name"></div>
+        <div class="f"><label class="req" for="first">First name</label><input id="first" type="text" data-k="first" autocomplete="given-name"></div>
+      </div>
+      <div class="f"><label for="middle">Middle name</label><input id="middle" type="text" data-k="middle" autocomplete="additional-name"></div>
+      <div class="row">
+        <div class="f"><label class="req" for="dobD">Date of birth</label><input type="hidden" data-k="dob">
+          <div class="dob"><input id="dobD" type="text" inputmode="numeric" maxlength="2" placeholder="DD" aria-label="Day" autocomplete="bday-day"><select id="dobM" aria-label="Month" autocomplete="bday-month"><option value="">Month</option></select><input id="dobY" type="text" inputmode="numeric" maxlength="4" aria-label="Year" class="mono" autocomplete="bday-year"></div></div>
+        <div class="f"><label class="req" for="gender">Gender</label><select id="gender" data-k="gender"><option>Male</option><option>Female</option></select></div>
+      </div>
+      <button type="button" class="more" data-toggle="rvFormerName" aria-expanded="false">I have used a different name before</button>
+      <div class="rv" id="rvFormerName"><div class="rvi"><div class="f" style="margin-top:8px"><label for="formerName">Former name</label><input id="formerName" type="text" data-k="formerName" placeholder="e.g. a maiden name"></div></div></div>
+      <div class="cont-row" style="margin-top:14px"><button type="button" class="btn pri cont">Continue</button></div>
+    </div></div>
+  </section>
+
+  <section class="sec" data-flow="me">
+    <header class="sh"><span class="tile"><i class="ti ti-phone" aria-hidden="true"></i></span><div><h2>Contact</h2><p class="sd">The Corporate Affairs Commission records a phone number and email for every director.</p><div class="rv ssum"><div class="rvi"><p></p></div></div></div><button type="button" class="edit" hidden>Edit</button></header>
+    <div class="rv sb"><div class="rvi"><hr class="rule">
+      <div class="f"><div class="lr"><label class="req" for="phone">Phone number</label><span class="hint">With country code</span></div><input id="phone" type="tel" data-k="phone" autocomplete="tel" class="mono" placeholder="+49 151 23456789"></div>
+      <div class="f"><div class="lr"><label class="req" for="email">Email address</label><span class="hint" id="emailHint"></span></div><input id="email" type="email" data-k="email" autocomplete="email" placeholder="you@example.com"></div>
+      <div class="cont-row"><button type="button" class="btn pri cont">Continue</button></div>
+    </div></div>
+  </section>
+
+  <section class="sec" data-flow="me">
+    <header class="sh"><span class="tile"><i class="ti ti-map-pin" aria-hidden="true"></i></span><div><h2>Residential address</h2><p class="sd">Where you live today, in Germany or Nigeria.</p><div class="rv ssum"><div class="rvi"><p></p></div></div></div><button type="button" class="edit" hidden>Edit</button></header>
+    <div class="rv sb"><div class="rvi"><hr class="rule">
+      <div class="row">
+        <div class="f"><label class="req" for="country">Country</label><select id="country" data-k="address.country"><option>Germany</option><option>Nigeria</option></select></div>
+        <div class="f"><label class="req" for="stateSel">State</label><select id="stateSel" data-k="address.state"></select></div>
+      </div>
+      <div class="f"><label class="req" for="city">City</label><input id="city" type="text" data-k="address.city" autocomplete="address-level2"></div>
+      <div class="f"><div class="lr"><label class="req" for="street">Street number and name</label><span class="hint" id="streetHint"></span></div><input id="street" type="text" data-k="address.street" autocomplete="street-address"></div>
+      <div class="cont-row"><button type="button" class="btn pri cont">Continue</button></div>
+    </div></div>
+  </section>
+
+  <section class="sec" data-flow="me">
+    <header class="sh"><span class="tile"><i class="ti ti-signature" aria-hidden="true"></i></span><div><h2>Signature and photo</h2><p class="sd">Your signature first, then a passport photograph.</p><div class="rv ssum"><div class="rvi"><p></p></div></div></div><button type="button" class="edit" hidden>Edit</button></header>
+    <div class="rv sb"><div class="rvi"><hr class="rule">
+      <div class="f" data-doc="sig"><span class="lbl req">Signature</span>
+        <div class="rv" id="rvSigDone"><div class="rvi"><div class="sigcard"><img id="sigImg" alt="Your signature"><button type="button" class="btn" id="sigRedo">Redo</button></div></div></div>
+        <div class="rv" id="rvSigChoose"><div class="rvi"><div class="seg"><button type="button" class="btn" id="sigDrawBtn" aria-pressed="false"><i class="ti ti-pencil" aria-hidden="true"></i>Draw it here</button><label class="btn"><i class="ti ti-photo" aria-hidden="true"></i>Upload a photo of it<input type="file" accept="image/*" id="sigFile" class="vh"></label></div></div></div>
+        <div class="rv" id="rvSigDraw"><div class="rvi">
+          <div class="pad"><canvas id="pad" width="1200" height="360" aria-label="Signature drawing area"></canvas><span class="padhint" id="padHint">Sign above the line</span></div>
+          <div class="cont-row" style="margin-top:10px"><button type="button" class="btn" id="padClear">Clear</button><button type="button" class="btn" id="padUse">Use this signature</button></div>
+        </div></div>
+      </div>
+      <div class="rv" id="rvPhoto"><div class="rvi"><div class="f" data-doc="photo"><div class="lr"><span class="lbl req">Passport photograph</span><button type="button" class="act hide" data-replace="photo">Replace</button></div><p class="hint">Plain background, face fully visible. A recent phone photo works.</p></div></div></div>
+      <div class="cont-row"><button type="button" class="btn pri cont">Finish</button></div>
+    </div></div>
+  </section>
+
+  <div class="rv" id="rvDone"><div class="rvi"><div class="donecard">
+    <span class="tile"><i class="ti ti-circle-check" aria-hidden="true"></i></span>
+    <div><b>You're done</b><span id="doneText">Your details are in your folder in the Daticore vault. Change anything with Edit and it saves again.</span></div>
+  </div>
+  <div class="cont-row" style="margin-top:10px"><span class="status" id="meStatus"></span></div>
+  </div></div>
+</section>
+
+<style>
+.ro{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:8px 16px;margin:16px 0 0;font-size:13px}.ro dt{color:var(--muted)}.ro dd{margin:0;overflow-wrap:anywhere}
+@media(max-width:600px){.ro{grid-template-columns:minmax(0,1fr)}.ro dd{margin-bottom:6px}}
+.acts{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:20px}
+</style>
+<section data-view="company" class="hide">
+  <div class="intro"><p>Filled by the secretary, visible to everyone. Saved to <span class="mono">Company/company.json</span>.</p><div class="meter"><b id="coCount">0 of 4</b><span class="bar"><i id="coBar"></i></span></div></div>
+  <div id="coView" class="banner hide"><i class="ti ti-lock" aria-hidden="true"></i><span>View only. Damilare Jolayemi, the company secretary, edits this page.</span></div>
+  <div id="coForm"><fieldset id="coFs" style="border:0;padding:0;margin:0;min-width:0">
+    <section class="sec" data-flow="co">
+      <header class="sh"><span class="tile"><i class="ti ti-building" aria-hidden="true"></i></span><div><h2>Proposed names</h2><p class="sd">The CAC reserves one of two. Check availability on the <a href="https://search.cac.gov.ng/" target="_blank" rel="noopener">CAC search</a>.</p><div class="rv ssum"><div class="rvi"><p></p></div></div></div><button type="button" class="edit" hidden>Edit</button></header>
+      <div class="rv sb"><div class="rvi"><hr class="rule">
+        <div class="f"><div class="lr"><label class="req" for="n1">First choice</label><span class="hint">End with Limited or Ltd</span></div><input id="n1" type="text" data-c="names.0"></div>
+        <div class="f"><label class="req" for="n2">Second choice</label><input id="n2" type="text" data-c="names.1"></div>
+        <div class="cont-row"><button type="button" class="btn pri cont">Continue</button></div>
+      </div></div>
+    </section>
+    <section class="sec" data-flow="co">
+      <header class="sh"><span class="tile"><i class="ti ti-target" aria-hidden="true"></i></span><div><h2>What the company does</h2><p class="sd">The objects clause in one or two sentences.</p><div class="rv ssum"><div class="rvi"><p></p></div></div></div><button type="button" class="edit" hidden>Edit</button></header>
+      <div class="rv sb"><div class="rvi"><hr class="rule">
+        <div class="f"><label class="req" for="o1">Main objective</label><textarea id="o1" data-c="objectives.0" placeholder="To operate commuter bus services on Lagos expressways."></textarea></div>
+        <button type="button" class="more" data-toggle="rvO2" aria-expanded="false">Add a second objective</button>
+        <div class="rv" id="rvO2"><div class="rvi"><div class="f" style="margin-top:8px"><label for="o2">Second objective</label><textarea id="o2" data-c="objectives.1"></textarea></div></div></div>
+        <label class="chk" style="margin:10px 0 0"><input type="checkbox" data-c="professional"> A professional service (law, health, engineering, accounting, pharmacy)</label>
+        <div class="rv" id="rvProf"><div class="rvi"><p class="note">The lawyers will need a proficiency certificate for the relevant professional. Put it in Company/ in Drive.</p></div></div>
+        <div class="cont-row" style="margin-top:14px"><button type="button" class="btn pri cont">Continue</button></div>
+      </div></div>
+    </section>
+    <section class="sec" data-flow="co">
+      <header class="sh"><span class="tile"><i class="ti ti-coin" aria-hidden="true"></i></span><div><h2>Contact and capital</h2><p class="sd">Minimum authorised share capital is NGN 1,000,000 with no foreign participation.</p><div class="rv ssum"><div class="rvi"><p></p></div></div></div><button type="button" class="edit" hidden>Edit</button></header>
+      <div class="rv sb"><div class="rvi"><hr class="rule">
+        <div class="f"><label class="req" for="cemail">Company email address</label><input id="cemail" type="email" data-c="email"></div>
+        <div class="f"><div class="lr"><label class="req" for="cap">Authorised share capital (NGN)</label><span class="hint mono" id="capCalc"></span></div><input id="cap" type="number" min="1000000" step="1000" data-c="capital" class="mono"></div>
+        <div class="f"><label for="stype">Type of shares</label><input id="stype" type="text" data-c="shareType"></div>
+        <div class="cont-row"><button type="button" class="btn pri cont">Continue</button></div>
+      </div></div>
+    </section>
+    <section class="sec" data-flow="co">
+      <header class="sh"><span class="tile"><i class="ti ti-map-pin" aria-hidden="true"></i></span><div><h2>Registered office</h2><p class="sd">The company's address in Nigeria, with its local government area.</p><div class="rv ssum"><div class="rvi"><p></p></div></div></div><button type="button" class="edit" hidden>Edit</button></header>
+      <div class="rv sb"><div class="rvi"><hr class="rule">
+        <div class="f"><label class="req" for="cstreet">Street number and name</label><input id="cstreet" type="text" data-c="address.street"></div>
+        <div class="row">
+          <div class="f"><label class="req" for="cstate">State</label><select id="cstate" data-c="address.state"></select></div>
+          <div class="f"><label class="req" for="clga">LGA</label><input id="clga" type="text" data-c="address.lga"></div>
+        </div>
+        <div class="f"><label class="req" for="ccity">City</label><input id="ccity" type="text" data-c="address.city"></div>
+        <div class="cont-row"><button type="button" class="btn pri cont">Done</button></div>
+      </div></div>
+    </section>
+    </fieldset>
+    <div class="acts"><button type="button" class="btn pri" id="saveCo"><i class="ti ti-cloud-upload" aria-hidden="true"></i>Save company details</button><span class="status" id="coStatus"></span></div>
+  </div>
+</section>
+
+<style>
+.ready{display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;align-items:center;padding:6px 0 22px;border-bottom:1px solid var(--lane)}
+@media(max-width:600px){.ready{grid-template-columns:minmax(0,1fr)}}
+.big{font-family:var(--mono);font-weight:600;font-size:40px;line-height:1}
+.big small{font-size:13px;color:var(--muted);font-weight:500;margin-left:4px}
+.checks{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:13px}
+.checks li{display:flex;gap:10px;align-items:baseline;animation:rise .35s both;animation-delay:calc(var(--i)*60ms)}
+.mk{font-family:var(--mono);font-weight:600;width:1.2em;flex:none}.mk.y{color:var(--go)}.mk.n{color:var(--stop)}.mk.w{color:var(--ink)}
+.board{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+.board th{text-align:left;font-weight:500;color:var(--muted);font-size:12px;padding:12px 8px 8px;border-bottom:1px solid var(--lane)}
+.board td{padding:12px 8px;border-bottom:1px solid var(--lane);vertical-align:top}
+.board tbody tr{animation:rise .35s both;animation-delay:calc(var(--i)*55ms + 120ms)}
+.chip{display:inline-block;font-size:11px;padding:1px 7px;border-radius:4px;border:1px solid var(--lane-strong);margin:0 4px 4px 0;white-space:nowrap;color:var(--muted)}
+.chip.sec{background:var(--solid);border-color:var(--solid);color:var(--on-solid)}
+.ok{color:var(--go)}.miss{color:var(--stop)}.warn{color:var(--ink);font-weight:600}
+.mbtn{background:none;border:0;padding:0;color:var(--stop);font-weight:600;cursor:pointer;display:inline-flex;gap:6px;align-items:center;font-size:13px}
+.mbtn::after{content:"›";font-family:var(--mono);transition:transform .3s}.mbtn[aria-expanded=true]::after{transform:rotate(90deg)}
+.mlist{margin:6px 0 0;padding-left:16px;color:var(--stop);font-size:12px}
+.gen{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:20px}.spacer{flex:1}
+.result{margin-top:16px;border:1px solid var(--lane-strong);border-radius:8px;padding:12px 14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.result .doc{width:32px;height:40px;border:1px solid var(--ink);border-radius:3px;position:relative;flex:none}
+.result .doc::before{content:"";position:absolute;left:6px;right:6px;top:11px;height:2px;background:var(--steel);box-shadow:0 6px 0 var(--steel),0 12px 0 var(--steel)}
+.result b{display:block;font-size:13px}.result span{color:var(--muted);font-size:12px}
+.fallback{margin-top:28px;padding-top:8px;border-top:1px solid var(--lane)}
+.scroll{overflow-x:auto}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--muted)}}
+</style>
+<section data-view="generate" class="hide">
+  <div class="intro"><p>Reads every member folder in the vault, checks what is missing, and builds the checklist PDF for Dice Legal Practitioners in the original's order.</p></div>
+  <div class="ready">
+    <div><div class="big" id="bigNum">0<small>of 0 ready</small></div><p class="status" id="genFresh" style="margin:6px 0 0;font-size:12px"></p></div>
+    <ul class="checks" id="checks"></ul>
+  </div>
+  <div class="scroll"><table class="board stack" id="board"><thead><tr><th>Member</th><th>Roles</th><th>Status</th><th>ID expires</th></tr></thead><tbody></tbody></table></div>
+  <div class="gen">
+    <button type="button" class="btn" id="refresh"><i class="ti ti-refresh" aria-hidden="true"></i>Refresh</button>
+    <span class="spacer"></span><span class="status" id="genStatus"></span>
+    <button type="button" class="btn pri" id="genBtn" disabled><i class="ti ti-file-export" aria-hidden="true"></i>Generate PDF</button>
+  </div>
+  <div class="rv" id="rvResult"><div class="rvi"><div class="result" id="result"></div></div></div>
+  <p class="hint hide" id="genOnly" style="margin-top:10px">Damilare or Kay generates the checklist. You can see who is ready here.</p>
+</section>
+
+  </div>
+</div>
+</div>
+
+<style>
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--solid);color:var(--on-solid);padding:10px 14px;border-radius:6px;font-size:13px;max-width:min(520px,92vw);animation:rise .3s both;z-index:30}
+.toast a{color:inherit}
+</style>
+<div class="toast hide" id="toast" role="status" aria-live="polite"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<script>
+{
+const DE_STATES=['Baden-Württemberg','Bayern','Berlin','Brandenburg','Bremen','Hamburg','Hessen','Mecklenburg-Vorpommern','Niedersachsen','Nordrhein-Westfalen','Rheinland-Pfalz','Saarland','Sachsen','Sachsen-Anhalt','Schleswig-Holstein','Thüringen'];
+const STATES=['Abia','Adamawa','Akwa Ibom','Anambra','Bauchi','Bayelsa','Benue','Borno','Cross River','Delta','Ebonyi','Edo','Ekiti','Enugu','FCT Abuja','Gombe','Imo','Jigawa','Kaduna','Kano','Katsina','Kebbi','Kogi','Kwara','Lagos','Nasarawa','Niger','Ogun','Ondo','Osun','Oyo','Plateau','Rivers','Sokoto','Taraba','Yobe','Zamfara'];
+const STEPS=[{k:'passport',t:'Passport',req:['id.number','id.expiry'],docs:['id']},{k:'you',t:'About you',req:['surname','first','dob','gender']},{k:'contact',t:'Contact',req:['phone','email']},{k:'address',t:'Address',req:['address.country','address.state','address.city','address.street']},{k:'sign',t:'Signature and photo',docs:['sig','photo']}];
+const SECRETARY={first:'Damilare',surname:'Jolayemi',email:'djolayemi@gmail.com'};
+const normP=p=>{p.nationality=p.nationality||'Nigerian';p.id={...(p.id||{}),type:p.id?.type||'International passport'};p.roles={director:true,shareholder:true,secretary:!!(p.roles&&p.roles.secretary)};return p};
+const LABEL={surname:'Surname',first:'First name',middle:'Middle name',dob:'Date of birth',gender:'Gender',formerName:'Former name',nationality:'Nationality',formerNationality:'Former nationality',phone:'Phone',email:'Email','address.country':'Country','address.state':'State','address.city':'City','address.street':'Street','id.type':'ID type','id.number':'Passport number','id.expiry':'Passport expiry',id:'Passport photo page',sig:'Signature',photo:'Passport photo'};
+const DOCNAME={id:'ID',sig:'Signature',photo:'Photo'};
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const get=(o,p)=>p.split('.').reduce((a,k)=>a==null?a:a[k],o);
+const set=(o,p,v)=>{const ks=p.split('.');let a=o;ks.slice(0,-1).forEach(k=>{if(a[k]==null||typeof a[k]!=='object')a[k]=/^\d+$/.test(k)?[]:{};a=a[k]});a[ks.at(-1)]=v};
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const fmtDate=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?`${+m[3]} ${MONTHS[+m[2]-1]} ${m[1]}`:(s||'')};
+const daysUntil=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');if(!m)return null;const t=new Date(+m[1],+m[2]-1,+m[3]);const n=new Date();n.setHours(0,0,0,0);return Math.round((t-n)/864e5)};
+const num=n=>Number(n||0).toLocaleString('en-NG');
+const b64=bytes=>{let s='';const c=0x8000;for(let i=0;i<bytes.length;i+=c)s+=String.fromCharCode.apply(null,bytes.subarray(i,i+c));return btoa(s)};
+const unb64=s=>{const b=atob(s);const u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
+const sniff=u=>u[0]===0x89&&u[1]===0x50?'image/png':u[0]===0xFF&&u[1]===0xD8?'image/jpeg':u[0]===0x25&&u[1]===0x50?'application/pdf':'application/octet-stream';
+const ext=m=>({'image/png':'png','image/jpeg':'jpg','application/pdf':'pdf'})[m]||'bin';
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}};
+
+function rv(el,open){if(typeof el==='string')el=document.getElementById(el);if(!el)return;el.classList.toggle('open',!!open);el.inert=!open;
+  const t=document.querySelector(`[data-toggle="${el.id}"]`);if(t)t.setAttribute('aria-expanded',open?'true':'false')}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-toggle]');if(!t)return;const el=document.getElementById(t.dataset.toggle);const open=!el.classList.contains('open');rv(el,open);
+  if(open){const f=el.querySelector('input,textarea,select');f&&setTimeout(()=>f.focus({preventScroll:true}),180)}});
+document.querySelectorAll('.rv').forEach(el=>el.inert=true);
+function toast(html,ms=5000){const t=$('#toast');t.innerHTML=html;t.classList.remove('hide');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.add('hide'),ms)}
+
+/* ---------- state ---------- */
+const blank=()=>({v:1,surname:'',first:'',middle:'',dob:'',gender:'Male',formerName:'',nationality:'Nigerian',formerNationality:'',phone:'+49 ',email:'',address:{country:'Germany',state:'Berlin',city:'Berlin',street:''},id:{type:'International passport',number:'',expiry:''},roles:{director:true,shareholder:true,secretary:false},updatedAt:''});
+let me=Object.assign(blank(),store.get('dc.me')||{});if(!me.gender)me.gender='Male';if(!me.phone)me.phone='+49 ';
+if(me.address.country==='Germany'&&!me.address.state){me.address.state='Berlin';if(!me.address.city)me.address.city='Berlin'}
+normP(me);
+const docs={id:null,sig:null,photo:null};
+(store.get('dc.docs')||[]).forEach(([k,d])=>{if(d&&d.b)docs[k]={bytes:unb64(d.b),mime:d.m,dirty:d.d}});
+const idb={db:null,open(){return this.db||(this.db=new Promise((ok,no)=>{const r=indexedDB.open('daticore',1);r.onupgradeneeded=()=>r.result.createObjectStore('docs');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}))},
+  async put(k,v){try{const db=await this.open();await new Promise((ok,no)=>{const t=db.transaction('docs','readwrite');const st=t.objectStore('docs');v?st.put(v,k):st.delete(k);t.oncomplete=ok;t.onerror=()=>no(t.error)})}catch{}},
+  async all(){try{const db=await this.open();return await new Promise((ok,no)=>{const out={};const c=db.transaction('docs').objectStore('docs').openCursor();c.onsuccess=()=>{const x=c.result;if(x){out[x.key]=x.value;x.continue()}else ok(out)};c.onerror=()=>no(c.error)})}catch{return {}}}};
+const coBlank=()=>({v:1,names:['',''],objectives:['',''],email:'',capital:1000000,shareType:'Ordinary',address:{street:'',state:'Lagos',lga:'',city:'Lagos'},professional:false,updatedAt:''});
+let co=Object.assign(coBlank(),store.get('dc.co')||{});
+function saveLocal(withDocs){store.set('dc.me',me);if(withDocs){for(const [k,d] of Object.entries(docs))idb.put(k,d?{bytes:d.bytes,mime:d.mime,dirty:!!d.dirty}:null);try{localStorage.removeItem('dc.docs')}catch{}}}
+
+/* ---------- connection ---------- */
+/* ---------- vault API: a Google Apps Script running as Kay ---------- */
+const CONFIG={
+  scriptUrl:'https://script.google.com/macros/s/AKfycbxQShN6v6WjEn9CTd9ggirWo_0kCW2h_85OkDMXySb-IGld2OrMDiIfoUvWYaWGE6j5/exec',
+  vaultUrl:'https://drive.google.com/drive/folders/1VdP41HNNnLK-2kAM_z8PDL_7-R4K24Nr'
+};
+let driveOk=false,viewer={id:'',name:'',roles:[]};
+const TOKEN=(()=>{const q=new URLSearchParams(location.search).get('m');if(q){store.set('dc.m',q);try{history.replaceState(null,'',location.pathname+location.hash)}catch{}return q}return store.get('dc.m')})();
+function setConn(kind,text){$('#connDot').className='dot '+kind;$('#connText').innerHTML=text}
+function errText(e){const c=e&&e.code;
+  if(c==='unknown_link')return 'This link is not recognised. Ask Kay for your personal link.';
+  if(c==='not_allowed')return 'Your link cannot do that.';
+  if(c==='offline')return 'You are offline. Changes are kept on this device';
+  if(c==='network')return 'The Daticore vault could not be reached';
+  if(c==='too_big')return 'That file is too large. Use a smaller photo or scan';
+  if(c==='bad_file')return 'That file type cannot be stored';
+  if(c==='no_passport')return 'The passport page has not reached the vault yet';
+  return (e&&e.message)||'Something went wrong talking to the vault'}
+async function api(action,body={}){
+  if(!TOKEN)throw{code:'unknown_link'};
+  if(!navigator.onLine)throw{code:'offline'};
+  let r;try{r=await fetch(CONFIG.scriptUrl,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...body,action,m:TOKEN}),redirect:'follow'})}
+  catch{throw{code:'network'}}
+  let j;try{j=await r.json()}catch{throw{code:'bad_response',message:'The vault sent an unexpected reply'}}
+  if(!j.ok)throw{code:j.error,message:j.error};return j.data}
+const INLINE_MAX=600000;
+async function fitJpeg(bytes,limit=INLINE_MAX){let out=bytes,side=1600,q=.8;
+  while(out.length>limit&&side>=700){out=await toJpeg(new Blob([bytes],{type:'image/jpeg'}),side,q);side=Math.round(side*.8);q=Math.max(.6,q-.05)}return out}
+async function prepDoc(d){let bytes=d.bytes,mime=d.mime;
+  if(mime==='image/jpeg'&&bytes.length>INLINE_MAX)bytes=await fitJpeg(bytes);
+  if(mime==='application/pdf'&&bytes.length>4e6){const [img]=await pdfToImages(bytes,1,1800);bytes=await fitJpeg(new Uint8Array(await img.arrayBuffer()));mime='image/jpeg'}
+  return {bytes,mime}}
+function download(name,data){const url=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000)}
+const dl={save:async({filename,data})=>{download(filename,data);return {status:'saved'}}};
+const canGen=()=>viewer.roles.includes('secretary')||viewer.roles.includes('admin');
+
+/* ---------- shell ---------- */
+const VIEWS={me:'My details',company:'Company',generate:'Incorporation checklist'};
+function route(){const t=(location.hash||'#me').slice(1);const v=VIEWS[t]?t:'me';
+  $$('[data-view]').forEach(s=>{const on=s.dataset.view===v;if(on&&s.classList.contains('hide')){s.classList.remove('hide');s.style.animation='fadein .25s'}else if(!on)s.classList.add('hide')});
+  $$('[data-nav]').forEach(a=>{if(a.dataset.nav===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  $('#crumb').textContent=VIEWS[v];closeMenu();
+  if(v==='generate'&&!gen.loaded&&driveOk)loadBoard();
+  if(v==='company')renderCo()}
+addEventListener('hashchange',route);
+function closeMenu(){$('#side').classList.remove('open');$('#menu').setAttribute('aria-expanded','false')}
+$('#menu').onclick=e=>{e.stopPropagation();const o=$('#side').classList.toggle('open');$('#menu').setAttribute('aria-expanded',o?'true':'false')};
+document.addEventListener('click',e=>{if($('#side').classList.contains('open')&&!e.target.closest('#side'))closeMenu()});
+function sideUser(){const n=[me.first,me.surname].filter(Boolean).join(' ');$('#uName').textContent=n||'Not filled in yet';$('#uMail').textContent=me.email||'Start with My details';
+  $('#av').textContent=((me.first||'')[0]||'')+((me.surname||'')[0]||'')||'··'}
+
+/* ---------- section flow ---------- */
+function Flow(name,defs,seq){const els=$$(`[data-flow="${name}"]`);const prev=[];let cur=-1;
+  function state(i){if(i===cur)return 'on';const d=defs[i].done();if(d)return 'done';return seq&&i>cur?'locked':'todo'}
+  function render(){els.forEach((el,i)=>{const s=state(i);el.dataset.state=s;rv(el.querySelector('.sb'),s==='on');rv(el.querySelector('.ssum'),s==='done');
+    el.querySelector('.ssum p').textContent=s==='done'&&defs[i].sum?defs[i].sum():'';const d=s==='done';const tile=el.querySelector('.tile');tile.querySelector('i').className='ti '+(d?'ti-check':defs[i].icon);
+    if(d&&prev[i]===false){tile.classList.remove('pop');void tile.offsetWidth;tile.classList.add('pop')}prev[i]=d;el.querySelector('.edit').hidden=!d;el.setAttribute('aria-disabled',s==='locked'?'true':'false')})}
+  function open(i,scroll){cur=i;render();if(i>=0&&scroll){const el=els[i];setTimeout(()=>{el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});const f=el.querySelector('.sb input:not([type=checkbox]):not([type=file]),.sb select,.sb textarea');f&&f.focus({preventScroll:true})},200)}}
+  els.forEach((el,i)=>{defs[i].icon=el.querySelector('.tile i').className.replace('ti ','').trim();
+    el.querySelector('.edit').addEventListener('click',()=>open(i,true));
+    el.querySelector('.sh').addEventListener('click',e=>{if(e.target.closest('.edit,a'))return;const s=el.dataset.state;if(s==='todo'||(s==='done'&&!seq))open(i,false)});
+    el.querySelector('.cont')?.addEventListener('click',()=>{if(!defs[i].validate())return;const n=defs.findIndex((d,j)=>j>i&&!d.done());open(n,true)})});
+  return {render,open,get cur(){return cur},first(){return defs.findIndex(d=>!d.done())}}}
+
+/* ---------- My details ---------- */
+const stateOpts=sel=>{sel.innerHTML='<option value="">Choose</option>'+STATES.map(s=>`<option>${s}</option>`).join('')};
+stateOpts($('#stateSel'));stateOpts($('#cstate'));
+function isNg(){return /^\s*nigeria\s*$/i.test(me.address.country||'')}
+function addrStates(){const list=isNg()?STATES:DE_STATES;const sel=$('#stateSel');const cur=me.address.state;
+  sel.innerHTML='<option value="">Choose</option>'+list.map(x=>`<option>${x}</option>`).join('');sel.value=list.includes(cur)?cur:'';
+  if(cur&&!list.includes(cur)){me.address.state=''}
+  $('#streetHint').textContent=isNg()?'e.g. 12 Admiralty Way':'e.g. Musterstraße 5, 13597'}
+const okEmail=v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v||'');
+function ageErr(){const d=daysUntil(me.dob);if(d==null)return '';return -d/365.25<18?'Directors must be at least 18 years old.':''}
+function secMissing(i){const s=STEPS[i];if(!s)return [];const r=[];(s.req||[]).forEach(k=>{if(!String(get(me,k)||'').trim())r.push(k)});(s.docs||[]).forEach(d=>{if(!docs[d])r.push(d)});return r}
+const ppNumOk=()=>/^[A-Z][0-9]{8}$/.test(String(me.id.number||'').trim().toUpperCase());const ppExpOk=()=>{const d=daysUntil(me.id.expiry);return d!=null&&d>0};
+function secValid(i){const k=STEPS[i].k;if(k==='passport')return ppNumOk()&&ppExpOk();if(k==='you')return !ageErr();if(k==='contact')return okEmail(me.email)&&me.phone.replace(/\D/g,'').length>=10;return true}
+function need(){return [0,1,2,3,4].flatMap(secMissing)}
+function showErr(k,msg){const el=$(`[data-k="${k}"]:not(.hide)`)||$(`[data-doc="${k}"]`);const f=el&&(el.closest('.f')||el);if(!f)return;f.classList.add('bad');if(!f.querySelector('.err'))f.insertAdjacentHTML('beforeend',`<p class="err">${esc(msg)}</p>`)}
+function validate(i){let ok=true;secMissing(i).forEach(k=>{if(k==='dob'&&($('#dobD').value||$('#dobM').value)){showErr('dob','That date does not exist. Check the day, month and year.');ok=false;return}showErr(k,k in DOCNAME?'Add this to continue.':'Fill this in.');ok=false});const k=STEPS[i].k;
+  if(k==='passport'&&me.id.number&&!ppNumOk()){showErr('id.number','A Nigerian passport number is one letter and 8 digits, e.g. A01234567.');ok=false}
+  if(k==='passport'&&me.id.expiry&&!ppExpOk()){showErr('id.expiry','This passport has expired. Use your current passport.');ok=false}
+  if(k==='you'&&ageErr()){showErr('dob',ageErr());ok=false}
+  if(k==='contact'&&me.email&&!okEmail(me.email)){showErr('email','That email address looks incomplete.');ok=false}
+  if(k==='contact'&&me.phone&&me.phone.replace(/\D/g,'').length<10){showErr('phone','Include the full number with country code.');ok=false}
+  if(!ok){const f=$('[data-view=me] .bad input,[data-view=me] .bad select,[data-view=me] .bad .drop');f&&f.focus&&f.focus()}return ok}
+const SUMS=[()=>['Passport '+me.id.number,me.id.expiry?'expires '+fmtDate(me.id.expiry):''].filter(Boolean).join(' · '),
+  ()=>[[me.first,me.middle,me.surname].filter(Boolean).join(' '),fmtDate(me.dob),me.gender].filter(Boolean).join(' · '),
+  ()=>[me.phone,me.email].filter(Boolean).join(' · '),
+  ()=>[me.address.street,me.address.city,me.address.state,me.address.country].filter(Boolean).join(', '),
+  ()=>'Signature and passport photo added'];
+const confirmed=i=>!!(me.ok?me.ok[STEPS[i].k]:me.savedAt);
+const meDefs=[0,1,2,3,4].map(i=>({done:()=>!secMissing(i).length&&secValid(i)&&confirmed(i),validate:()=>{const ok=validate(i);if(ok){me.ok={...(me.ok||{}),[STEPS[i].k]:true};queueSave();setTimeout(rail,0)}return ok},sum:SUMS[i]}));
+const meFlow=Flow('me',meDefs,true);
+function rail(){meFlow.render();const n=[0,1,2,3,4].filter(i=>!secMissing(i).length&&secValid(i)).length;$('#meCount').textContent=`${n} of 5`;rv('rvDone',meDefs.every(d=>d.done()));$('#meBar').style.width=n/5*100+'%';$('#navMe').textContent=`${n}/5`;sideUser()}
+function fill(){$$('[data-k]').forEach(el=>{const v=get(me,el.dataset.k);if(el.type==='checkbox')el.checked=!!v;else el.value=v??''});
+  if(!['Germany','Nigeria'].includes(me.address.country)){me.address.country='Germany';$('#country').value='Germany'}
+  addrStates();
+  dobFill();disclose();renderDocs();renderSig()}
+$('#dobM').innerHTML='<option value="">Month</option>'+MONTHS.map((m,i)=>`<option value="${String(i+1).padStart(2,'0')}">${m}</option>`).join('');
+function dobFill(){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(me.dob||'');$('#dobD').value=m?String(+m[3]):(me.dobDraft?.d||'');$('#dobM').value=m?m[2]:(me.dobDraft?.m||'');$('#dobY').value=m?m[1]:(me.dobDraft?.y||'1999')}
+function dobRead(){const d=$('#dobD').value.replace(/\D/g,''),mo=$('#dobM').value,y=$('#dobY').value.replace(/\D/g,'');me.dobDraft={d,m:mo,y};
+  let iso='';if(d&&mo&&y.length===4){const dt=new Date(+y,+mo-1,+d);if(dt.getFullYear()===+y&&dt.getMonth()===+mo-1&&dt.getDate()===+d)iso=`${y}-${mo}-${String(+d).padStart(2,'0')}`}
+  me.dob=iso;const f=$('#dobD').closest('.f');f.classList.remove('bad');f.querySelector('.err')?.remove();me.dirty=true;me.pending=true;me.editedAt=new Date().toISOString();autosave();saveLocal();rail();syncUI()}
+['#dobD','#dobY'].forEach(q=>$(q).addEventListener('input',dobRead));$('#dobM').addEventListener('change',dobRead);
+let manualId=false;
+function disclose(){if(me.formerName)rv('rvFormerName',true);const showId=!!docs.id||!!me.id.number||manualId;rv('rvId',showId);$('#manualBtn').classList.toggle('hide',showId);
+  rv('rvFromPp',!!me.fromPassport);sigState();rv('rvDone',meDefs.every(d=>d.done()))}
+$('#manualBtn').onclick=()=>{manualId=true;disclose();setTimeout(()=>$('#idNumber').focus({preventScroll:true}),200)};
+$$('[data-k]').forEach(el=>el.addEventListener(el.tagName==='SELECT'||el.type==='checkbox'||el.type==='date'?'change':'input',()=>{
+  set(me,el.dataset.k,el.type==='checkbox'?el.checked:el.value);
+  if(el.dataset.k==='address.country')addrStates();
+  disclose();const f=el.closest('.f');if(f){f.classList.remove('bad');f.querySelector('.err')?.remove()}
+  me.dirty=true;me.pending=true;me.editedAt=new Date().toISOString();autosave();saveLocal();rail();syncUI()}));
+
+/* docs */
+function docUI(key){const host=$(`[data-doc="${key}"]`);
+  host.insertAdjacentHTML('beforeend',`<div id="dz-${key}"></div><input type="file" id="file-${key}" class="vh" accept="image/*,application/pdf">`);
+  const inp=$(`#file-${key}`);inp.addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{await takeFile(key,f)}catch(err){showErr(key,err.message)}e.target.value=''});
+  host.addEventListener('dragover',e=>{e.preventDefault();host.querySelector('.drop')?.classList.add('over')});
+  host.addEventListener('dragleave',()=>host.querySelector('.drop')?.classList.remove('over'));
+  host.addEventListener('drop',async e=>{e.preventDefault();host.querySelector('.drop')?.classList.remove('over');const f=e.dataTransfer.files[0];if(f){try{await takeFile(key,f)}catch(err){showErr(key,err.message)}}});
+  $(`[data-replace="${key}"]`).onclick=()=>inp.click()}
+async function toJpeg(blob,max=1800,q=.84){const url=URL.createObjectURL(blob);try{const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error("Couldn't read that image. Try a JPG or PNG, or take a screenshot of it."));i.src=url});
+  const s=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));const c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*s);c.height=Math.round(img.naturalHeight*s);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
+  const out=await new Promise(r=>c.toBlob(r,'image/jpeg',q));return new Uint8Array(await out.arrayBuffer())}finally{URL.revokeObjectURL(url)}}
+async function takeFile(key,f){let bytes,mime;
+  if(f.type==='application/pdf'||/\.pdf$/i.test(f.name)){if(key!=='id')throw new Error('Use a photo here, not a PDF.');if(f.size>2.5e6)throw new Error('That PDF is over 2.5 MB. Scan at a lower resolution or upload a photo instead.');bytes=new Uint8Array(await f.arrayBuffer());mime='application/pdf'}
+  else{bytes=await toJpeg(f,key==='photo'?800:1600,.8);bytes=await fitJpeg(bytes);mime='image/jpeg'}
+  docs[key]={bytes,mime,dirty:true,name:f.name};const fd=$(`[data-doc="${key}"]`);fd.classList.remove('bad');fd.querySelector('.err')?.remove();me.pending=true;autosave();saveLocal(true);renderDocs();disclose();rail();syncUI();if(key==='id')readPassport()}
+
+function renderDocs(){['id','photo'].forEach(k=>{const d=docs[k];const z=$(`#dz-${k}`);if(!z)return;$(`[data-replace="${k}"]`).classList.toggle('hide',!d);
+  if(!d){z.innerHTML=`<label class="drop" for="file-${k}"><span class="ut"><i class="ti ti-cloud-upload" aria-hidden="true"></i></span><p><b>Click to upload</b> or drag and drop</p><small>${k==='id'?'A phone photo or a scanned PDF. JPG, PNG or PDF.':'JPG or PNG. On a phone you can take a photo.'}</small></label>`;return}
+  if(d.mime==='application/pdf'&&!d.thumb)pdfThumb(d);const th=d.mime==='application/pdf'?(d.thumb?`<img class="th" alt="" src="${d.thumb}">`:'<span class="th">PDF</span>'):`<img class="th" alt="" src="${URL.createObjectURL(new Blob([d.bytes],{type:d.mime}))}">`;
+  z.innerHTML=`<div class="file">${th}<div><b>${k==='id'?(d.mime==='application/pdf'?'Passport photo page (PDF)':'Passport photo page'):'Passport photograph'}</b><span>${Math.round(d.bytes.length/1024)} KB · ${d.dirty?'saved on this device':'saved in Drive'}</span></div><i class="ti ti-circle-check ok" style="font-size:18px" aria-hidden="true"></i></div>`})}
+docUI('id');docUI('photo');
+
+/* PDFs: render pages to images in the browser (pdf.js, loaded only when a PDF arrives) */
+let pdfjsP=null;
+const loadScript=src=>new Promise((ok,no)=>{const el=document.createElement('script');el.src=src;el.onload=ok;el.onerror=()=>no(new Error('script'));document.head.appendChild(el)});
+function pdfjs(){return pdfjsP||(pdfjsP=(async()=>{const base='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+  await loadScript(base+'pdf.worker.min.js');await loadScript(base+'pdf.min.js');const L=window.pdfjsLib;L.GlobalWorkerOptions.workerSrc=base+'pdf.worker.min.js';return L})().catch(e=>{pdfjsP=null;throw e}))}
+async function pdfToImages(bytes,max=2,longSide=1800){const L=await pdfjs();const doc=await L.getDocument({data:bytes.slice(),isEvalSupported:false}).promise;const out=[];
+  try{for(let i=1;i<=Math.min(doc.numPages,max);i++){const pg=await doc.getPage(i);const v1=pg.getViewport({scale:1});const vp=pg.getViewport({scale:Math.min(3,longSide/Math.max(v1.width,v1.height))});
+    const c=document.createElement('canvas');c.width=Math.round(vp.width);c.height=Math.round(vp.height);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+    await pg.render({canvasContext:x,viewport:vp}).promise;out.push(await new Promise(r=>c.toBlob(r,'image/jpeg',.88)))}}finally{doc.destroy()}return out}
+async function pdfThumb(d){if(d.thumb||d.mime!=='application/pdf')return;try{const [b]=await pdfToImages(d.bytes,1,240);d.thumb=URL.createObjectURL(b);renderDocs()}catch{}}
+
+/* passport reading */
+const tcase=x=>String(x||'').toLowerCase().replace(/(^|[\s'-])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase()).trim();
+const isoOk=x=>/^\d{4}-\d{2}-\d{2}$/.test(String(x||''));
+function applyPassport(r){let n=0;const put=(k,v)=>{if(v==null||v==='')return;set(me,k,v);n++;const el=$(`[data-k="${k}"]`);el&&el.classList.remove('filled')};
+  if(r&&typeof r==='object'){if(r.surname)put('surname',tcase(r.surname));
+    if(r.given_names){const g=tcase(r.given_names).split(/\s+/);put('first',g[0]);if(g.length>1)put('middle',g.slice(1).join(' '))}
+    if(isoOk(r.date_of_birth)){put('dob',r.date_of_birth);me.dobDraft=null}
+    if(r.sex==='M'||r.sex==='F')put('gender',r.sex==='M'?'Male':'Female');
+    if(r.passport_number)put('id.number',String(r.passport_number).replace(/\s+/g,'').toUpperCase());
+    if(isoOk(r.date_of_expiry))put('id.expiry',r.date_of_expiry)}
+  if(n){me.fromPassport=true;me.ok={...(me.ok||{}),you:false};me.dirty=true;me.pending=true;me.editedAt=new Date().toISOString();autosave();saveLocal();fill();
+    ['#surname','#first','#middle','#dobD','#gender','#idNumber','#idExpiry'].forEach(q=>{const el=$(q);if(el&&el.value){void el.offsetWidth;el.classList.add('filled')}});rail();syncUI()}
+  return n}
+/* passport reading: Drive text recognition on the vault copy, then the machine-readable zone */
+function parseMRZ(text){
+  const W=[7,3,1];const val=c=>c==='<'?0:/[0-9]/.test(c)?+c:c.charCodeAt(0)-55;
+  const chk=(s,d)=>{let t=0;for(let i=0;i<s.length;i++)t+=val(s[i])*W[i%3];return String(t%10)===d};
+  const digits=s=>s.replace(/O|Q|D/g,'0').replace(/[IL]/g,'1').replace(/S/g,'5').replace(/B/g,'8').replace(/Z/g,'2').replace(/G/g,'6');
+  const letters=s=>s.replace(/0/g,'O').replace(/1/g,'I').replace(/5/g,'S').replace(/8/g,'B').replace(/2/g,'Z');
+  const lines=String(text||'').toUpperCase().replace(/[«‹]/g,'<').split(/\n+/).map(l=>l.replace(/\s+/g,'').replace(/[^A-Z0-9<]/g,'')).filter(l=>l.length>=28);
+  for(let j=0;j<lines.length;j++){const l2=(lines[j]+'<'.repeat(44)).slice(0,44);
+    const raw=l2.slice(0,9);const num=raw[0]+digits(raw.slice(1));
+    const nc=digits(l2[9]),dob=digits(l2.slice(13,19)),dc=digits(l2[19]),sex=l2[20],exp=digits(l2.slice(21,27)),ec=digits(l2[27]);
+    if(!/^\d{6}$/.test(dob)||!/^\d{6}$/.test(exp))continue;
+    if(!(chk(num,nc)&&chk(dob,dc)&&chk(exp,ec)))continue;
+    const yy=+dob.slice(0,2),cy=new Date().getFullYear()%100;
+    const out={passport_number:num.replace(/</g,''),date_of_birth:`${yy>cy?1900+yy:2000+yy}-${dob.slice(2,4)}-${dob.slice(4,6)}`,date_of_expiry:`20${exp.slice(0,2)}-${exp.slice(2,4)}-${exp.slice(4,6)}`,sex:sex==='M'||sex==='F'?sex:null,surname:null,given_names:null};
+    const l1=j>0?lines[j-1]:'';
+    if(/^P[<A-Z0-9]/.test(l1)){const parts=letters((l1+'<'.repeat(44)).slice(5,44)).split('<<');
+      out.surname=parts[0].replace(/</g,' ').trim()||null;out.given_names=parts.slice(1).join(' ').replace(/</g,' ').replace(/\s+/g,' ').trim()||null}
+    return out}
+  return null}
+async function readPassport(){const d=docs.id;const box=$('#readBox');if(!d)return;
+  if(!driveOk){manualId=true;disclose();return}
+  const busy=t=>{box.className='reading';box.innerHTML=`<i class="ti ti-loader-2 spin" aria-hidden="true"></i><span>${t}</span>`};
+  const fail=t=>{manualId=true;disclose();box.className='reading bad';box.innerHTML=`<i class="ti ti-alert-circle" aria-hidden="true"></i><span>${esc(t)}</span>`};
+  rv('rvRead',true);
+  try{if(d.dirty){busy('Uploading your passport page…');const {bytes,mime}=await prepDoc(d);
+      await api('saveDoc',{kind:'id',mime,b64:b64(bytes)});d.dirty=false;saveLocal(true);renderDocs()}
+    busy('Reading your passport. This takes a few seconds.');
+    const r=await api('ocr');const mrz=parseMRZ(r.text);
+    if(!mrz)return fail('The two lines of <<< characters at the bottom of the passport could not be read. Type the passport number and expiry below, or upload a sharper photo.');
+    const n=applyPassport(mrz);manualId=true;disclose();
+    box.className='reading ok';box.innerHTML=`<i class="ti ti-sparkles" aria-hidden="true"></i><span>Filled ${n} details from your passport. Check the number and expiry below, then your name in About you.</span>`}
+  catch(e){fail(errText(e)+'. Type the passport number and expiry below.')}}
+
+/* signature: choose a method, then draw or upload, then show the result */
+let sigMode='';
+function sigState(){const has=!!docs.sig&&sigMode!=='redo'&&sigMode!=='draw';rv('rvSigDone',has);rv('rvSigChoose',!has);rv('rvSigDraw',!has&&sigMode==='draw');
+  $('#sigDrawBtn').setAttribute('aria-pressed',sigMode==='draw'?'true':'false');rv('rvPhoto',!!docs.sig||!!docs.photo)}
+const pad=$('#pad'),px=pad.getContext('2d');let drawing=false,inked=false,last=null;
+px.lineCap='round';px.lineJoin='round';px.lineWidth=5;px.strokeStyle='#111111';
+const pt=e=>{const r=pad.getBoundingClientRect();return{x:(e.clientX-r.left)*pad.width/r.width,y:(e.clientY-r.top)*pad.height/r.height}};
+pad.addEventListener('pointerdown',e=>{drawing=true;last=pt(e);pad.setPointerCapture(e.pointerId);$('#padHint').classList.add('hide')});
+pad.addEventListener('pointermove',e=>{if(!drawing)return;const p=pt(e);px.beginPath();px.moveTo(last.x,last.y);px.lineTo(p.x,p.y);px.stroke();last=p;inked=true});
+['pointerup','pointercancel','pointerleave'].forEach(ev=>pad.addEventListener(ev,()=>drawing=false));
+const clearPad=()=>{px.clearRect(0,0,pad.width,pad.height);inked=false;$('#padHint').classList.remove('hide')};
+$('#padClear').onclick=clearPad;
+$('#sigDrawBtn').onclick=()=>{sigMode=sigMode==='draw'?'redo':'draw';sigState()};
+$('#sigRedo').onclick=()=>{sigMode='redo';clearPad();sigState()};
+$('#padUse').onclick=async()=>{if(!inked){showErr('sig','Draw your signature first.');return}
+  const blob=await new Promise(r=>pad.toBlob(r,'image/png'));docs.sig={bytes:new Uint8Array(await blob.arrayBuffer()),mime:'image/png',dirty:true};sigMode='';me.pending=true;autosave();saveLocal(true);renderSig();rail();syncUI()};
+$('#sigFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{docs.sig={bytes:await toJpeg(f,1200,.9),mime:'image/jpeg',dirty:true};sigMode='';me.pending=true;autosave();saveLocal(true);renderSig();rail();syncUI()}catch(err){showErr('sig',err.message)}e.target.value=''});
+function renderSig(){const d=docs.sig;if(d){$('#sigImg').src=URL.createObjectURL(new Blob([d.bytes],{type:d.mime}));const f=$('[data-doc="sig"]');f.classList.remove('bad');f.querySelector('.err')?.remove()}sigState()}
+
+
+
+/* ---------- saving to the vault ---------- */
+const folderName=()=>`${me.surname.trim()} ${me.first.trim()}`.trim();
+let saving=false,again=false,firstSave=!me.savedAt,typingT=null;
+const ago=iso=>{const x=(Date.now()-Date.parse(iso))/1000;return x<60?'just now':x<3600?Math.round(x/60)+' min ago':x<86400?Math.round(x/3600)+' h ago':fmtDate(iso.slice(0,10))};
+function syncUI(msg){if(!driveOk)return;const t=$('#connText'),d=$('#connDot');
+  if(msg){d.className='dot bad';t.textContent=msg;return}
+  if(saving){d.className='dot';t.textContent='Saving to the vault…';return}
+  if(me.pending&&!navigator.onLine){d.className='dot';t.textContent='Offline. Changes kept on this device';return}
+  if(me.pending){d.className='dot';t.textContent='Unsaved changes';return}
+  d.className='dot ok';t.textContent=me.savedAt?'Saved to the vault '+ago(me.savedAt):'Connected to the vault'}
+setInterval(()=>syncUI(),30000);
+addEventListener('online',()=>{if(me.pending)queueSave();else syncUI()});addEventListener('offline',()=>syncUI());
+function autosave(){clearTimeout(typingT);typingT=setTimeout(()=>{if(me.pending)queueSave()},3000)}
+async function queueSave(){clearTimeout(typingT);me.pending=true;saveLocal();if(!driveOk||!navigator.onLine){syncUI();return}
+  if(saving){again=true;return}saving=true;clearSaveErr();syncUI();
+  try{do{again=false;await saveMe()}while(again);saving=false;syncUI();
+    if(firstSave){firstSave=false;toast('Saved to your folder in the Daticore vault. It keeps saving as you go.',6000)}}
+  catch(e){saving=false;const m=e&&e.code==='partial'?e.message:errText(e);syncUI(m.length>60?'Save failed. Details at the top':m);
+    $('#saveErr').classList.remove('hide');$('#saveErrText').textContent=m;rv('rvSaveErr',true)}}
+function clearSaveErr(){rv('rvSaveErr',false)}
+$('#retrySave').onclick=()=>queueSave();
+async function saveMe(){const failed=[];
+  for(const k of ['id','sig','photo']){const d=docs[k];if(!d||!d.dirty)continue;
+    try{const {bytes,mime}=await prepDoc(d);
+      await api('saveDoc',{kind:k,mime,b64:b64(bytes)});d.dirty=false}
+    catch(e){failed.push(`${LABEL[k].toLowerCase()}: ${errText(e)}`)}}
+  normP(me);const out={...me};['dirty','dobDraft','pending','editedAt','fromPassport'].forEach(k=>delete out[k]);
+  const r=await api('saveProfile',{profile:out});me.savedAt=r.savedAt;me.updatedAt=r.savedAt;me.dirty=false;
+  saveLocal(true);renderDocs();rail();gen.loaded=false;
+  if(failed.length){me.pending=true;saveLocal();throw{code:'partial',message:'Details saved, but '+failed.join('; ')}}
+  me.pending=false;saveLocal()}
+async function loadMe(){const r=await api('load');viewer=r.me||viewer;const remote=r.profile;
+  if(remote&&!(me.pending&&(me.editedAt||'')>(remote.savedAt||''))){me=normP(Object.assign(blank(),remote));me.pending=false;me.dirty=false;manualId=!!me.id.number}
+  for(const k of ['id','sig','photo']){const d=r.docs&&r.docs[k];if(d&&!(docs[k]&&docs[k].dirty))docs[k]={bytes:unb64(d.b64),mime:d.mime,dirty:false}}
+  if(r.company&&!(co.dirty&&(co.editedAt||'')>(r.company.updatedAt||''))){co=Object.assign(coBlank(),r.company);co.dirty=false;store.set('dc.co',co)}
+  saveLocal(true);fill();meFlow.open(meFlow.first(),false);rail();sideUser()}
+
+/* ---------- Company ---------- */
+const coDefs=[{req:['names.0','names.1'],sum:()=>[co.names?.[0],co.names?.[1]].filter(Boolean).join(' / ')},
+  {req:['objectives.0'],sum:()=>[co.objectives?.[0],co.professional?'professional service':''].filter(Boolean).join(' · ')},
+  {req:['email','capital'],ok:()=>okEmail(co.email)&&+co.capital>=1e6,sum:()=>[co.email,co.capital?`NGN ${num(co.capital)}`:'',co.shareType].filter(Boolean).join(' · ')},
+  {req:['address.street','address.state','address.lga','address.city'],sum:()=>[co.address?.street,co.address?.city,co.address?.lga,co.address?.state].filter(Boolean).join(', ')}];
+coDefs.forEach((d,i)=>{d.done=()=>d.req.every(k=>String(get(co,k)??'').trim())&&(!d.ok||d.ok());
+  d.validate=()=>{let ok=true;d.req.forEach(k=>{if(!String(get(co,k)??'').trim()){const el=$(`[data-c="${k}"]`).closest('.f');el.classList.add('bad');if(!el.querySelector('.err'))el.insertAdjacentHTML('beforeend','<p class="err">Fill this in.</p>');ok=false}});
+    if(i===2&&ok&&!d.ok()){const el=$('#cap').closest('.f');el.classList.add('bad');if(!el.querySelector('.err'))el.insertAdjacentHTML('beforeend','<p class="err">Check the email, and that capital is at least NGN 1,000,000.</p>');ok=false}return ok}});
+const coFlow=Flow('co',coDefs,false);let coT=null;
+function coMeter(){const n=coDefs.filter(d=>d.done()).length;$('#coCount').textContent=`${n} of 4`;$('#coBar').style.width=n/4*100+'%';$('#navCo').textContent=n===4?'✓':`${n}/4`}
+function renderCo(){$$('[data-c]').forEach(el=>{const v=get(co,el.dataset.c);if(el.type==='checkbox')el.checked=!!v;else el.value=v??''});
+  const sec=viewer.roles.includes('secretary');$('#coFs').disabled=!sec;$('#coForm').classList.toggle('ro-mode',!sec);$('#coView').classList.toggle('hide',sec);
+  if(!sec){$$('#coForm .sb').forEach(el=>el.inert=false);if(co.objectives?.[1])rv('rvO2',true);}
+  capCalc();rv('rvProf',!!co.professional);if(co.objectives?.[1])rv('rvO2',true);coMeter();
+  if(!sec){coFlow.render();$$('#coForm .sb').forEach(el=>{el.inert=false;el.classList.add('open')})}
+  else if(!renderCo.once){renderCo.once=true;coFlow.open(coFlow.first(),false)}else coFlow.render()}
+function capCalc(){const n=Math.max(gen.members.filter(m=>m.p.roles?.shareholder).length,4);const c=+co.capital||0;const each=Math.floor(c/n);
+  $('#capCalc').textContent=c?`${n} × ${num(each)} units`:''}
+$$('[data-c]').forEach(el=>el.addEventListener(el.tagName==='SELECT'||el.type==='checkbox'?'change':'input',()=>{
+  let v=el.type==='checkbox'?el.checked:el.value;if(el.dataset.c==='capital')v=v===''?'':+v;set(co,el.dataset.c,v);co.dirty=true;co.editedAt=new Date().toISOString();store.set('dc.co',co);capCalc();coMeter();
+  if(el.dataset.c==='professional')rv('rvProf',!!co.professional);if(driveOk&&viewer.roles.includes('secretary')){clearTimeout(coT);coT=setTimeout(()=>saveCompany(true),3000)}const f=el.closest('.f');if(f){f.classList.remove('bad');f.querySelector('.err')?.remove()}}));
+function coMissing(){const r=[];if(!co.names?.[0]?.trim())r.push('First choice of name');if(!co.names?.[1]?.trim())r.push('Second choice of name');if(!co.objectives?.[0]?.trim())r.push('Main objective');
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(co.email||''))r.push('Company email');if(!(+co.capital>=1e6))r.push('Share capital of at least NGN 1,000,000');
+  ['street','state','lga','city'].forEach(k=>{if(!String(co.address?.[k]||'').trim())r.push('Office '+(k==='lga'?'LGA':k))});return r}
+async function saveCompany(quiet){const st=$('#coStatus');const miss=coMissing();
+  if(!quiet&&miss.length){st.className='status bad';st.textContent='Missing: '+miss.join(', ');return}
+  if(!driveOk){st.className='status';st.textContent='Kept on this device. It saves when the vault is reachable.';return}
+  const b=$('#saveCo');b.disabled=true;st.className='status';st.textContent='Saving…';
+  try{const out={...co};['dirty','editedAt'].forEach(k=>delete out[k]);const r=await api('saveCompany',{company:out});co.updatedAt=r.updatedAt;co.dirty=false;store.set('dc.co',co);
+    st.className='status ok';st.textContent='Saved to Company in the vault.';gen.loaded=false}
+  catch(e){st.className='status bad';st.textContent=errText(e)}finally{b.disabled=false}}
+$('#saveCo').onclick=()=>saveCompany(false);
+async function loadCo(){}
+
+/* ---------- Generate ---------- */
+const gen={loaded:false,members:[],source:'drive'};
+const EXPECTED_MEMBERS=4;
+const who=p=>[p.first,p.surname].filter(Boolean).join(' ')||'A member';
+function memberMissing(p,has){const r=[];const miss=(ok,label)=>{if(!ok)r.push(label)};
+  ['surname','first','gender','phone','email','address.country','address.state','address.city','address.street','id.number','id.expiry'].forEach(k=>miss(String(get(p,k)||'').trim(),LABEL[k]+' is missing'));
+  const age=daysUntil(p.dob);if(age==null)r.push('Date of birth is missing');else if(-age/365.25<18)r.push('Date of birth makes them under 18');
+  if(p.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.email))r.push(`Email "${p.email}" is not a valid address`);
+  if(p.phone&&String(p.phone).replace(/\D/g,'').length<10)r.push(`Phone "${p.phone}" is incomplete`);
+  if(p.id?.number&&!/^[A-Z][0-9]{8}$/.test(String(p.id.number).toUpperCase()))r.push(`Passport number "${p.id.number}" should be one letter and 8 digits`);
+  const ex=daysUntil(p.id?.expiry);if(ex!=null&&ex<=0)r.push(`Passport expired on ${fmtDate(p.id.expiry)}`);
+  if(p.address?.country&&!['Germany','Nigeria'].includes(p.address.country))r.push(`Address country "${p.address.country}" should be Germany or Nigeria`);
+  [['id','Passport photo page'],['sig','Signature'],['photo','Passport photograph']].forEach(([k,l])=>miss(has[k],l+' is missing'));
+  return r}
+function coProblems(){const r=coMissing().map(x=>x+' is missing');
+  (co.names||[]).forEach((n,i)=>{if(n&&n.trim()&&!/\b(limited|ltd\.?)$/i.test(n.trim()))r.push(`${i?'Second':'First'} name choice "${n.trim()}" must end with Limited or Ltd`)});
+  if(co.names?.[0]&&co.names?.[1]&&co.names[0].trim().toLowerCase()===co.names[1].trim().toLowerCase())r.push('The two name choices are the same');
+  if(co.professional)r.push('Marked as a professional service, which needs a proficiency certificate this tool does not collect yet');
+  return r}
+function problems(){const ms=gen.members,blocks=[],warns=[];
+  if(ms.length<EXPECTED_MEMBERS)blocks.push(`Only ${ms.length} of ${EXPECTED_MEMBERS} members have saved their details`);
+  if(ms.length>EXPECTED_MEMBERS)blocks.push(`${ms.length} member folders found, expected ${EXPECTED_MEMBERS}. Remove the extra one in Drive`);
+  for(const m of ms){for(const x of memberMissing(m.p,m.files))blocks.push(`${who(m.p)}: ${x}`);
+    const ex=daysUntil(m.p.id?.expiry);if(ex!=null&&ex>0&&ex<90)warns.push(`${who(m.p)}: passport expires on ${fmtDate(m.p.id.expiry)}`)}
+  const dup=(f,l)=>{const seen={};for(const m of ms){const v=String(f(m.p)||'').trim().toLowerCase();if(!v)continue;if(seen[v])blocks.push(`${who(seen[v])} and ${who(m.p)} have the same ${l}`);else seen[v]=m.p}};
+  dup(p=>p.id?.number,'passport number');dup(p=>p.email,'email');dup(p=>[p.surname,p.first].join(' '),'name');
+  const secs=ms.filter(m=>m.p.roles?.secretary);if(!secs.length)blocks.push(`${SECRETARY.first} ${SECRETARY.surname} (secretary) has not saved his details yet`);else if(secs.length>1)blocks.push('More than one member is marked as secretary');
+  for(const x of coProblems())blocks.push('Company: '+x);
+  const n=ms.filter(m=>m.p.roles?.shareholder).length;if(n&&+co.capital>=1e6&&(+co.capital)%n)blocks.push(`Company: share capital NGN ${num(co.capital)} does not divide equally between ${n} shareholders`);
+  return {blocks,warns}}
+async function loadBoard(){const st=$('#genFresh');st.textContent='Reading the vault…';$('#genBtn').disabled=true;
+  try{const r=await api('board');viewer={...viewer,...(r.viewer||{})};
+    gen.expected=r.members;
+    gen.members=r.members.filter(m=>m.profile).map(m=>({id:m.id,name:m.name,p:normP({...m.profile,roles:{director:true,shareholder:true,secretary:m.roles.includes('secretary')}}),files:{...(m.docs||{})},folder:{title:m.name}}));
+    if(r.company&&!(co.dirty&&(co.editedAt||'')>(r.company.updatedAt||''))){co=Object.assign(coBlank(),r.company);co.dirty=false;store.set('dc.co',co)}
+    gen.loaded=true;st.textContent='Read from the vault at '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});board()}
+  catch(e){st.textContent=errText(e)}}
+$('#refresh').onclick=()=>loadBoard();
+function checks(){const {blocks,warns}=problems();
+  if(!blocks.length)return [[true,`All ${EXPECTED_MEMBERS} members and the company details are complete and checked`],...warns.map(w=>['w',w])];
+  return [...blocks.map(x=>[false,x]),...warns.map(w=>['w',w])]}
+function board(){const ms=gen.members;const cs=checks();const ready=ms.filter(m=>!memberMissing(m.p,m.files).length).length;gen.blocks=problems().blocks;
+  $('#checks').innerHTML=cs.map(([ok,t],i)=>`<li style="--i:${i}"><span class="mk ${ok==='w'?'w':ok?'y':'n'}">${ok==='w'?'!':ok?'✓':'✗'}</span><span>${esc(t)}</span></li>`).join('');
+  $('#board tbody').innerHTML=ms.length?ms.map((m,ri)=>{const miss=memberMissing(m.p,m.files);const d=daysUntil(m.p.id?.expiry);const r=m.p.roles||{};
+    return `<tr style="--i:${ri}"><td><b>${esc([m.p.surname,m.p.first].filter(Boolean).join(', ')||m.folder.title)}</b><br><span class="mono" style="font-size:13px;color:var(--muted)">${esc(m.p.email||'')}</span></td><td>${r.director?'<span class="chip">Director</span>':''}${r.shareholder?'<span class="chip">Shareholder</span>':''}${r.secretary?'<span class="chip sec">Secretary</span>':''}</td><td class="${miss.length?'miss':'ok'}">${miss.length?`<button type="button" class="mbtn" data-toggle="mx${ri}" aria-expanded="false">${miss.length} to fix</button><div class="rv" id="mx${ri}"><div class="rvi"><ul class="mlist">${miss.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div>`:'Complete'}</td><td class="mono ${d!=null&&d<90?'warn':''}">${esc(fmtDate(m.p.id?.expiry)||'')}</td></tr>`}).join(''):`<tr><td colspan="4" style="color:var(--muted)">No member folders yet. Each member saves from My details.</td></tr>`;
+  $$('#board .rv').forEach(el=>el.inert=true);$$('#board tbody td').forEach(td=>td.dataset.l=['Member','Roles','Status','ID expires'][td.cellIndex]||'');countUp(ready);
+  const ok=!gen.blocks.length;const b=$('#genBtn');b.disabled=!ok;gen.ready=ok;
+  $('#genStatus').className='status'+(ok?'':' bad');$('#genStatus').textContent=ok?'':`${gen.blocks.length} thing${gen.blocks.length===1?'':'s'} to fix before the checklist can be generated`;capCalc()}
+function countUp(n){const el=$('#bigNum');const tot=gen.members.length;if(matchMedia('(prefers-reduced-motion: reduce)').matches||n<1){el.innerHTML=`${n}<small> of ${tot} ready</small>`;return}
+  let k=0;clearInterval(countUp.t);countUp.t=setInterval(()=>{k++;el.innerHTML=`${k}<small> of ${tot} ready</small>`;if(k>=n)clearInterval(countUp.t)},90)}
+$('#refresh').onclick=()=>driveOk?loadBoard():toast('Google Drive is not connected. Use the file drop below.');
+
+/* PDF */
+const clean=s=>[...String(s??'').replace(/₦/g,'NGN ').replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[–—]/g,'-').normalize('NFC')].map(c=>c.charCodeAt(0)<=0xFF?c:c.normalize('NFKD').replace(/[̀-ͯ]/g,'')).join('').replace(/[^\x20-\x7E\xA0-\xFF]/g,'');
+async function bytesOf(m,k){const f=m.files[k];if(!f)return null;if(f.bytes)return f.bytes;if(!m.fetched){m.fetched=api('memberDocs',{id:m.id})}const all=await m.fetched;for(const [kk,v] of Object.entries(all||{}))if(m.files[kk])m.files[kk].bytes=unb64(v.b64);return f.bytes||null}
+async function buildPdf(){const {PDFDocument,StandardFonts,rgb}=PDFLib;const doc=await PDFDocument.create();
+  const R=await doc.embedFont(StandardFonts.Helvetica),B=await doc.embedFont(StandardFonts.HelveticaBold);
+  const W=595.28,H=841.89,M=56,INK=rgb(.055,.086,.13),MUT=rgb(.29,.35,.41),LANE=rgb(.84,.86,.89);
+  let pg,y;const np=()=>{pg=doc.addPage([W,H]);y=H-M-14};np();
+  const need=h=>{if(y-h<M)np()};
+  const wrap=(t,f,s,w)=>{const out=[];for(const para of clean(t).split('\n')){let cur='';for(const word of para.split(/\s+/)){const n=cur?cur+' '+word:word;if(f.widthOfTextAtSize(n,s)>w&&cur){out.push(cur);cur=word}else cur=n}out.push(cur)}return out};
+  const text=(t,{f=R,s=10.5,x=M,c=INK,gap=4}={})=>{for(const l of wrap(t,f,s,W-M-x)){need(s+gap);pg.drawText(l,{x,y,size:s,font:f,color:c});y-=s+gap}};
+  const head=t=>{need(40);y-=12;pg.drawText(clean(t).toUpperCase(),{x:M,y,size:11.5,font:B,color:INK});y-=8;pg.drawLine({start:{x:M,y},end:{x:W-M,y},thickness:.8,color:INK});y-=18};
+  const sub=t=>{need(30);y-=4;text(t,{f:B,s:11});y-=2};
+  const field=(n,label,val,ind=0)=>{const x=M+ind,lx=x+22;if(val===null){need(16);pg.drawText(clean(n),{x,y,size:10.5,font:R,color:MUT});text(label,{x:lx,c:MUT});y-=0;return}if(val==null||String(val).trim()==='')throw new Error(`${label} is empty`);const v=String(val);const lab=clean(label)+': ';
+    need(16);pg.drawText(clean(n),{x,y,size:10.5,font:R,color:MUT});const lw=R.widthOfTextAtSize(lab,10.5);const vl=wrap(v,B,10.5,W-M-lx-lw);
+    if(vl.length===1){pg.drawText(lab,{x:lx,y,size:10.5,font:R,color:MUT});pg.drawText(vl[0],{x:lx+lw,y,size:10.5,font:B,color:INK});y-=16}
+    else{pg.drawText(lab.trim(),{x:lx,y,size:10.5,font:R,color:MUT});y-=15;text(v,{f:B,x:lx})}};
+  const sublist=(arr,ind)=>arr.forEach(([k,[l,v]])=>field(k+'.',l,v,ind));
+  const img=async(bytes,maxW,maxH,ind=22)=>{if(!bytes)throw new Error('An image is missing');const mt=sniff(bytes);if(mt==='application/pdf'){text('Attached in the appendix',{x:M+ind+22,c:MUT});return}
+    const im=mt==='image/png'?await doc.embedPng(bytes):await doc.embedJpg(bytes);const s=Math.min(maxW/im.width,maxH/im.height);const w=im.width*s,h=im.height*s;need(h+8);pg.drawImage(im,{x:M+ind+22,y:y-h+8,width:w,height:h});y-=h+6};
+  const ms=gen.members;const name=p=>[p.surname,p.first,p.middle].filter(Boolean).join(', ');const nat=p=>p.formerNationality?`${p.nationality}, formerly ${p.formerNationality}`:p.nationality;
+  const addr=p=>[['a',['Country',p.address?.country]],['b',['State',p.address?.state]],['c',['City',p.address?.city]],['d',['Street number and name',p.address?.street]]];
+  const idLine=p=>/passport/i.test(p.id?.type||'')?'International Passport':p.id.type;
+  const sh=ms.filter(m=>m.p.roles?.shareholder);const units=Math.floor((+co.capital||0)/Math.max(sh.length,1));const pct=(100/Math.max(sh.length,1)).toFixed(2);
+  /* title */
+  pg.drawText('INCORPORATION CHECKLIST',{x:M,y,size:20,font:B,color:INK});y-=24;
+  text('Prepared for Dice Legal Practitioners',{s:11.5,c:MUT});text(`Company: ${co.names[0]}   |   Generated ${fmtDate(today())}`,{s:10,c:MUT});
+  head('Company details');
+  field('1.','Two preferred names',null);sublist([['a',['First choice',co.names?.[0]]],['b',['Second choice',co.names?.[1]]]],22);
+  field('2.','Aims and objectives of the company',null);sublist((co.objectives||[]).filter(o=>o&&o.trim()).map((o,i)=>[String.fromCharCode(97+i),['Objective',o]]),22);
+  field('3.','Company email address',co.email);
+  field('4.','Authorised share capital',co.capital?`NGN ${num(co.capital)}`:'');
+  field('5.','Registered office address',null);sublist([['a',['Street number and name',co.address?.street]],['b',['State',co.address?.state]],['c',['LGA',co.address?.lga]],['d',['City',co.address?.city]]],22);
+  head('Directors details');
+  const dirs=ms.filter(m=>m.p.roles?.director);
+  for(const [i,m] of dirs.entries()){const p=m.p;sub(`Director ${i+1}`);
+    field('1.','Name (surname, first name, middle name)',name(p));field('2.','Date of birth',fmtDate(p.dob));field('3.','Gender',p.gender);field('4.','Former name',p.formerName||'None');
+    field('5.','Nationality and former nationality',nat(p));field('6.','Phone number',p.phone);field('7.','E-mail address',p.email);field('8.','Address',null);sublist(addr(p),22);
+    field('9.','Means of identification',idLine(p));field('10.','Shares allotted to the director',`${num(units)} ${co.shareType||'Ordinary'} shares`);
+    field('11.','Business and residence permit','Not applicable');need(70);field('12.','Signature',null);await img(await bytesOf(m,'sig'),160,48);need(130);field('13.','Passport photograph',null);await img(await bytesOf(m,'photo'),90,110);y-=6}
+  head("Secretary's details");
+  const sec=ms.find(m=>m.p.roles?.secretary);
+  if(sec){const p=sec.p;field('1.','Name (surname, first name, middle name)',name(p));field('2.','Phone number',p.phone);field('3.','E-mail address',p.email);field('4.','Address',null);sublist(addr(p),22);
+    field('5.','Form of identification',idLine(p));field('6.','Business and residence permit','Not applicable');need(70);field('7.','Signature',null);await img(await bytesOf(sec,'sig'),160,48);need(130);field('8.','Passport photograph',null);await img(await bytesOf(sec,'photo'),90,110)}
+  else throw new Error('No secretary');
+  head('Shareholders details');
+  for(const [i,m] of sh.entries()){const p=m.p;sub(`Shareholder ${i+1}`);
+    field('1.','Name (surname, first name, middle name)',name(p));field('2.','Date of birth',fmtDate(p.dob));field('3.','Gender',p.gender);field('4.','Former name',p.formerName||'None');
+    field('5.','Nationality and former nationality',nat(p));field('6.','Phone number',p.phone);field('7.','E-mail address',p.email);field('8.','Address',null);sublist(addr(p),22);
+    field('9.','Share allotment',null);sublist([['a',['Type',co.shareType||'Ordinary']],['b',['Number of units allotted',num(units)]]],22);
+    field('10.','Means of identification',idLine(p));field('11.','Business and residence permit','Not applicable');need(70);field('12.','Signature',null);await img(await bytesOf(m,'sig'),160,48);need(130);field('13.','Passport photograph',null);await img(await bytesOf(m,'photo'),90,110);y-=6}
+  head('Others');
+  field('1.','Proficiency certificate','Not applicable');
+  /* appendix */
+  for(const m of ms){const b=await bytesOf(m,'id');if(!b)continue;const p=m.p;const label=`Appendix: International Passport of ${[p.first,p.middle,p.surname].filter(Boolean).join(' ')}`;
+    if(sniff(b)==='application/pdf'){np();text(label,{f:B,s:12});try{const src=await PDFDocument.load(b,{ignoreEncryption:true});const pages=await doc.copyPages(src,src.getPageIndices());pages.forEach(x=>doc.addPage(x))}catch{throw new Error(`The passport PDF of ${who(p)} could not be opened`)}}
+    else{np();text(label,{f:B,s:12});y-=6;const im=sniff(b)==='image/png'?await doc.embedPng(b):await doc.embedJpg(b);const s=Math.min((W-2*M)/im.width,(y-M)/im.height);pg.drawImage(im,{x:M,y:y-im.height*s,width:im.width*s,height:im.height*s})}}
+  const all=doc.getPages();all.forEach((p,i)=>{p.drawText(clean(`Daticore  |  Incorporation checklist  |  Page ${i+1} of ${all.length}`),{x:M,y:28,size:8.5,font:R,color:MUT});p.drawLine({start:{x:M,y:40},end:{x:W-M,y:40},thickness:.4,color:LANE})});
+  doc.setTitle('Incorporation checklist');doc.setAuthor('Daticore');return doc.save()}
+function genFail(title,list){$('#result').innerHTML=`<i class="ti ti-alert-triangle" aria-hidden="true" style="font-size:20px;color:var(--stop)"></i><div style="flex:1;min-width:200px"><b>${esc(title)}</b><ul class="mlist" style="margin-top:6px">${list.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;rv('rvResult',false);void $('#rvResult').offsetWidth;rv('rvResult',true)}
+$('#genBtn').onclick=async()=>{const st=$('#genStatus'),b=$('#genBtn');
+  const {blocks}=problems();if(blocks.length){genFail('The checklist was not generated. Fix these first:',blocks);return}
+  b.disabled=true;st.className='status';st.textContent='Checking every file…';
+  const bad=[];for(const m of gen.members)for(const [k,l] of [['id','passport photo page'],['sig','signature'],['photo','passport photograph']]){try{const x=await bytesOf(m,k);if(!x||!x.length)throw 0;if(sniff(x)==='application/octet-stream')throw 0}catch{bad.push(`${who(m.p)}: the ${l} could not be opened from the vault`)}}
+  if(bad.length){st.textContent='';b.disabled=false;genFail('The checklist was not generated. These files need to be uploaded again:',bad);return}
+  st.textContent='Building the PDF…';
+  try{const bytes=await buildPdf();const fname=`${today()} CAC incorporation checklist.pdf`;let saved='';
+    if(driveOk){st.textContent='Saving to Outputs in the vault…';try{const r=await api('savePdf',{name:fname,b64:b64(bytes)});saved=r.url&&/^https:\/\//.test(r.url)?r.url:CONFIG.vaultUrl}catch(e){st.className='status bad';st.textContent=errText(e)+'. You can still download it.'}}
+    gen.pdf={bytes,fname};st.className='status';st.textContent='';
+    $('#result').innerHTML=`<span class="doc" aria-hidden="true"></span><div style="flex:1;min-width:200px"><b>${esc(fname)}</b><span>${Math.round(bytes.length/1024)} KB${saved?' · saved to Outputs in the vault':''}</span></div>`+(saved?`<a class="btn" href="${esc(saved)}" target="_blank" rel="noopener">Open in Drive</a>`:'')+'<button type="button" class="btn pri" id="dlPdf">Download</button>';
+    rv('rvResult',false);void $('#rvResult').offsetWidth;rv('rvResult',true);
+    $('#dlPdf')?.addEventListener('click',async()=>{try{await dl.save({filename:gen.pdf.fname,data:new Blob([gen.pdf.bytes])})}catch{}})}
+  catch(e){st.textContent='';genFail('The checklist was not generated.',[e&&e.code?errText(e):String(e&&e.message||e)])}finally{b.disabled=!!problems().blocks.length}};
+
+
+
+/* ---------- boot ---------- */
+fill();meFlow.open(meFlow.first(),false);rail();route();
+idb.all().then(st=>{let got=false;for(const k of ['id','sig','photo']){if(!docs[k]&&st[k]&&st[k].bytes){docs[k]={bytes:st[k].bytes,mime:st[k].mime,dirty:st[k].dirty};got=true}}
+  if(got){renderDocs();renderSig();disclose();meFlow.open(meFlow.first(),false);rail()}});
+function noLink(text){$$('[data-view]').forEach(s=>s.classList.add('hide'));$('#nolink').classList.remove('hide');if(text)$('#nolinkText').textContent=text;$('.nav').classList.add('hide');setConn('bad','No personal link')}
+async function connect(){
+  if(!TOKEN){noLink();return}
+  if(!/^https:\/\//.test(CONFIG.scriptUrl)){setConn('bad','Vault not set up');$('#banner').classList.remove('hide');$('#bannerText').textContent='The vault address is missing from this page. Kay needs to add it.';return}
+  setConn('','Connecting to the vault…');
+  try{await loadMe();driveOk=true;$('#banner').classList.add('hide');route();renderCo();
+    $('#genBtn').classList.toggle('hide',!canGen());$('#genOnly').classList.toggle('hide',canGen());
+    if(me.pending)queueSave();else syncUI()}
+  catch(e){if(e&&e.code==='unknown_link'){store.set('dc.m',null);noLink('This link is not recognised. Open the personal link Kay sent you on WhatsApp.');return}
+    setConn('bad','Vault unreachable');$('#banner').classList.remove('hide');$('#bannerText').textContent=`${errText(e)}. Your answers are kept on this device and save as soon as the vault is reachable.`;
+    addEventListener('online',()=>{if(!driveOk)connect()},{once:true})}}
+connect();
+}
+</script>
+</body>
+</html>
