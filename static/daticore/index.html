@@ -235,6 +235,10 @@ input:disabled:hover,select:disabled:hover,textarea:disabled:hover{border-color:
       </div>
       <button type="button" class="more" data-toggle="rvFormerName" aria-expanded="false">I have used a different name before</button>
       <div class="rv" id="rvFormerName"><div class="rvi"><div class="f" style="margin-top:8px"><label for="formerName">Former name</label><input id="formerName" type="text" data-k="formerName" placeholder="e.g. a maiden name"></div></div></div>
+      <label class="chk" style="margin:12px 0 0"><input type="checkbox" id="corpOn" data-k="corp.on"> My shares are held by a company</label>
+      <div class="rv" id="rvCorp"><div class="rvi"><p class="hint" style="margin:10px 0 0">You stay a director in your own name. The company is listed as the shareholder, and you sign for it.</p>
+        <div class="row" style="margin-top:8px"><div class="f"><label class="req" for="corpName">Company name</label><input id="corpName" type="text" data-k="corp.name" placeholder="e.g. Jola Limited" autocomplete="organization"></div>
+        <div class="f"><label class="req" for="corpRc">RC number</label><input id="corpRc" type="text" inputmode="numeric" class="mono" data-k="corp.rc" placeholder="e.g. 1234567"></div></div></div></div>
       <div class="cont-row" style="margin-top:14px"><button type="button" class="btn pri cont">Continue</button></div>
     </div></div>
   </section>
@@ -398,8 +402,8 @@ const DE_STATES=['Baden-Württemberg','Bayern','Berlin','Brandenburg','Bremen','
 const STATES=['Abia','Adamawa','Akwa Ibom','Anambra','Bauchi','Bayelsa','Benue','Borno','Cross River','Delta','Ebonyi','Edo','Ekiti','Enugu','FCT Abuja','Gombe','Imo','Jigawa','Kaduna','Kano','Katsina','Kebbi','Kogi','Kwara','Lagos','Nasarawa','Niger','Ogun','Ondo','Osun','Oyo','Plateau','Rivers','Sokoto','Taraba','Yobe','Zamfara'];
 const STEPS=[{k:'passport',t:'Passport',req:['id.number','id.expiry'],docs:['id']},{k:'you',t:'About you',req:['surname','first','dob','gender']},{k:'contact',t:'Contact',req:['phone','email']},{k:'address',t:'Address',req:['address.country','address.state','address.city','address.street']},{k:'sign',t:'Signature and photo',docs:['sig','photo']}];
 const SECRETARY={first:'Damilare',surname:'Jolayemi',email:'djolayemi@gmail.com'};
-const normP=p=>{p.nationality=p.nationality||'Nigerian';p.id={...(p.id||{}),type:p.id?.type||'International passport'};p.roles={director:true,shareholder:true,secretary:!!(p.roles&&p.roles.secretary)};return p};
-const LABEL={surname:'Surname',first:'First name',middle:'Middle name',dob:'Date of birth',gender:'Gender',formerName:'Former name',nationality:'Nationality',formerNationality:'Former nationality',phone:'Phone',email:'Email','address.country':'Country','address.state':'State','address.city':'City','address.street':'Street','id.type':'ID type','id.number':'Passport number','id.expiry':'Passport expiry',id:'Passport photo page',sig:'Signature',photo:'Passport photo'};
+const normP=p=>{p.nationality=p.nationality||'Nigerian';p.id={...(p.id||{}),type:p.id?.type||'International passport'};p.corp={on:!!p.corp?.on,name:p.corp?.name||'',rc:p.corp?.rc||''};p.roles={director:true,shareholder:true,secretary:!!(p.roles&&p.roles.secretary)};return p};
+const LABEL={surname:'Surname',first:'First name',middle:'Middle name',dob:'Date of birth',gender:'Gender',formerName:'Former name',nationality:'Nationality',formerNationality:'Former nationality',phone:'Phone',email:'Email','address.country':'Country','address.state':'State','address.city':'City','address.street':'Street','id.type':'ID type','id.number':'Passport number','id.expiry':'Passport expiry','corp.name':'Company name','corp.rc':'RC number',id:'Passport photo page',sig:'Signature',photo:'Passport photo'};
 const DOCNAME={id:'ID',sig:'Signature',photo:'Photo'};
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -424,7 +428,7 @@ document.querySelectorAll('.rv').forEach(el=>el.inert=true);
 function toast(html,ms=5000){const t=$('#toast');t.innerHTML=html;t.classList.remove('hide');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.add('hide'),ms)}
 
 /* ---------- state ---------- */
-const blank=()=>({v:1,surname:'',first:'',middle:'',dob:'',gender:'Male',formerName:'',nationality:'Nigerian',formerNationality:'',phone:'+49 ',email:'',address:{country:'Germany',state:'Berlin',city:'Berlin',street:''},id:{type:'International passport',number:'',expiry:''},roles:{director:true,shareholder:true,secretary:false},updatedAt:''});
+const blank=()=>({v:1,surname:'',first:'',middle:'',dob:'',gender:'Male',formerName:'',nationality:'Nigerian',formerNationality:'',phone:'+49 ',email:'',address:{country:'Germany',state:'Berlin',city:'Berlin',street:''},id:{type:'International passport',number:'',expiry:''},corp:{on:false,name:'',rc:''},roles:{director:true,shareholder:true,secretary:false},updatedAt:''});
 let me=Object.assign(blank(),store.get('dc.me')||{});if(!me.gender)me.gender='Male';if(!me.phone)me.phone='+49 ';
 if(me.address.country==='Germany'&&!me.address.state){me.address.state='Berlin';if(!me.address.city)me.address.city='Berlin'}
 normP(me);
@@ -511,20 +515,23 @@ function addrStates(){const list=isNg()?STATES:DE_STATES;const sel=$('#stateSel'
   $('#streetHint').textContent=isNg()?'e.g. 12 Admiralty Way':'e.g. Musterstraße 5, 13597'}
 const okEmail=v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v||'');
 function ageErr(){const d=daysUntil(me.dob);if(d==null)return '';return -d/365.25<18?'Directors must be at least 18 years old.':''}
-function secMissing(i){const s=STEPS[i];if(!s)return [];const r=[];(s.req||[]).forEach(k=>{if(!String(get(me,k)||'').trim())r.push(k)});(s.docs||[]).forEach(d=>{if(!docs[d])r.push(d)});return r}
+const rcOk=v=>/^(RC)?\s*\d{3,8}$/i.test(String(v||'').trim());const rcNum=v=>String(v||'').trim().replace(/^RC\s*/i,'');
+const corpOf=p=>p&&p.corp&&p.corp.on?p.corp:null;
+function secMissing(i){const s=STEPS[i];if(!s)return [];const r=[];(s.req||[]).forEach(k=>{if(!String(get(me,k)||'').trim())r.push(k)});if(s.k==='you'&&me.corp?.on)['corp.name','corp.rc'].forEach(k=>{if(!String(get(me,k)||'').trim())r.push(k)});(s.docs||[]).forEach(d=>{if(!docs[d])r.push(d)});return r}
 const ppNumOk=()=>/^[A-Z][0-9]{8}$/.test(String(me.id.number||'').trim().toUpperCase());const ppExpOk=()=>{const d=daysUntil(me.id.expiry);return d!=null&&d>0};
-function secValid(i){const k=STEPS[i].k;if(k==='passport')return ppNumOk()&&ppExpOk();if(k==='you')return !ageErr();if(k==='contact')return okEmail(me.email)&&me.phone.replace(/\D/g,'').length>=10;return true}
+function secValid(i){const k=STEPS[i].k;if(k==='passport')return ppNumOk()&&ppExpOk();if(k==='you')return !ageErr()&&(!me.corp?.on||rcOk(me.corp.rc));if(k==='contact')return okEmail(me.email)&&me.phone.replace(/\D/g,'').length>=10;return true}
 function need(){return [0,1,2,3,4].flatMap(secMissing)}
 function showErr(k,msg){const el=$(`[data-k="${k}"]:not(.hide)`)||$(`[data-doc="${k}"]`);const f=el&&(el.closest('.f')||el);if(!f)return;f.classList.add('bad');if(!f.querySelector('.err'))f.insertAdjacentHTML('beforeend',`<p class="err">${esc(msg)}</p>`)}
 function validate(i){let ok=true;secMissing(i).forEach(k=>{if(k==='dob'&&($('#dobD').value||$('#dobM').value)){showErr('dob','That date does not exist. Check the day, month and year.');ok=false;return}showErr(k,k in DOCNAME?'Add this to continue.':'Fill this in.');ok=false});const k=STEPS[i].k;
   if(k==='passport'&&me.id.number&&!ppNumOk()){showErr('id.number','A Nigerian passport number is one letter and 8 digits, e.g. A01234567.');ok=false}
   if(k==='passport'&&me.id.expiry&&!ppExpOk()){showErr('id.expiry','This passport has expired. Use your current passport.');ok=false}
   if(k==='you'&&ageErr()){showErr('dob',ageErr());ok=false}
+  if(k==='you'&&me.corp?.on&&me.corp.rc&&!rcOk(me.corp.rc)){showErr('corp.rc','Use the digits on the certificate of incorporation, e.g. 1234567.');ok=false}
   if(k==='contact'&&me.email&&!okEmail(me.email)){showErr('email','That email address looks incomplete.');ok=false}
   if(k==='contact'&&me.phone&&me.phone.replace(/\D/g,'').length<10){showErr('phone','Include the full number with country code.');ok=false}
   if(!ok){const f=$('[data-view=me] .bad input,[data-view=me] .bad select,[data-view=me] .bad .drop');f&&f.focus&&f.focus()}return ok}
 const SUMS=[()=>['Passport '+me.id.number,me.id.expiry?'expires '+fmtDate(me.id.expiry):''].filter(Boolean).join(' · '),
-  ()=>[[me.first,me.middle,me.surname].filter(Boolean).join(' '),fmtDate(me.dob),me.gender].filter(Boolean).join(' · '),
+  ()=>[[me.first,me.middle,me.surname].filter(Boolean).join(' '),fmtDate(me.dob),me.gender,me.corp?.on&&me.corp.name?'shares held by '+me.corp.name:''].filter(Boolean).join(' · '),
   ()=>[me.phone,me.email].filter(Boolean).join(' · '),
   ()=>[me.address.street,me.address.city,me.address.state,me.address.country].filter(Boolean).join(', '),
   ()=>'Signature and passport photo added'];
@@ -544,7 +551,7 @@ function dobRead(){const d=$('#dobD').value.replace(/\D/g,''),mo=$('#dobM').valu
 ['#dobD','#dobY'].forEach(q=>$(q).addEventListener('input',dobRead));$('#dobM').addEventListener('change',dobRead);
 let manualId=false;let ppReading=false;
 function disclose(){if(me.formerName)rv('rvFormerName',true);const showId=!ppReading&&(!!docs.id||!!me.id.number||manualId);rv('rvId',showId);$('#manualBtn').classList.toggle('hide',showId||ppReading);
-  rv('rvFromPp',!!me.fromPassport);sigState();rv('rvDone',meDefs.every(d=>d.done()))}
+  rv('rvFromPp',!!me.fromPassport);rv('rvCorp',!!me.corp?.on);sigState();rv('rvDone',meDefs.every(d=>d.done()))}
 $('#manualBtn').onclick=()=>{manualId=true;disclose();setTimeout(()=>$('#idNumber').focus({preventScroll:true}),200)};
 $$('[data-k]').forEach(el=>el.addEventListener(el.tagName==='SELECT'||el.type==='checkbox'||el.type==='date'?'change':'input',()=>{
   set(me,el.dataset.k,el.type==='checkbox'?el.checked:el.value);
@@ -733,6 +740,7 @@ function memberMissing(p,has){const r=[];const miss=(ok,label)=>{if(!ok)r.push(l
   const age=daysUntil(p.dob);if(age==null)r.push('Date of birth is missing');else if(-age/365.25<18)r.push('Date of birth makes them under 18');
   if(p.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.email))r.push(`Email "${p.email}" is not a valid address`);
   if(p.phone&&String(p.phone).replace(/\D/g,'').length<10)r.push(`Phone "${p.phone}" is incomplete`);
+  if(p.corp?.on){if(!String(p.corp.name||'').trim())r.push('Shareholding company name is missing');if(!String(p.corp.rc||'').trim())r.push('Shareholding company RC number is missing');else if(!rcOk(p.corp.rc))r.push(`RC number "${p.corp.rc}" should be digits only`)}
   if(p.id?.number&&!/^[A-Z][0-9]{8}$/.test(String(p.id.number).toUpperCase()))r.push(`Passport number "${p.id.number}" should be one letter and 8 digits`);
   const ex=daysUntil(p.id?.expiry);if(ex!=null&&ex<=0)r.push(`Passport expired on ${fmtDate(p.id.expiry)}`);
   if(p.address?.country&&!['Germany','Nigeria'].includes(p.address.country))r.push(`Address country "${p.address.country}" should be Germany or Nigeria`);
@@ -768,7 +776,7 @@ function checks(){const {blocks,warns}=problems();
 function board(){const ms=gen.members;const cs=checks();const ready=ms.filter(m=>!memberMissing(m.p,m.files).length).length;gen.blocks=problems().blocks;
   $('#checks').innerHTML=cs.map(([ok,t],i)=>`<li style="--i:${i}"><span class="mk ${ok==='w'?'w':ok?'y':'n'}">${ok==='w'?'!':ok?'✓':'✗'}</span><span>${esc(t)}</span></li>`).join('');
   $('#board tbody').innerHTML=ms.length?ms.map((m,ri)=>{const miss=memberMissing(m.p,m.files);const d=daysUntil(m.p.id?.expiry);const r=m.p.roles||{};
-    return `<tr style="--i:${ri}"><td><b>${esc([m.p.surname,m.p.first].filter(Boolean).join(', ')||m.folder.title)}</b><br><span class="mono" style="font-size:13px;color:var(--muted)">${esc(m.p.email||'')}</span></td><td>${r.director?'<span class="chip">Director</span>':''}${r.shareholder?'<span class="chip">Shareholder</span>':''}${r.secretary?'<span class="chip sec">Secretary</span>':''}</td><td class="${miss.length?'miss':'ok'}">${miss.length?`<button type="button" class="mbtn" data-toggle="mx${ri}" aria-expanded="false">${miss.length} to fix</button><div class="rv" id="mx${ri}"><div class="rvi"><ul class="mlist">${miss.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div>`:'Complete'}</td><td class="mono ${d!=null&&d<90?'warn':''}">${esc(fmtDate(m.p.id?.expiry)||'')}</td></tr>`}).join(''):`<tr><td colspan="4" style="color:var(--muted)">No member folders yet. Each member saves from My details.</td></tr>`;
+    return `<tr style="--i:${ri}"><td><b>${esc([m.p.surname,m.p.first].filter(Boolean).join(', ')||m.folder.title)}</b><br><span class="mono" style="font-size:13px;color:var(--muted)">${esc(m.p.email||'')}</span></td><td>${r.director?'<span class="chip">Director</span>':''}${r.shareholder?(corpOf(m.p)?`<span class="chip">Shareholder via ${esc(m.p.corp.name)}</span>`:'<span class="chip">Shareholder</span>'):''}${r.secretary?'<span class="chip sec">Secretary</span>':''}</td><td class="${miss.length?'miss':'ok'}">${miss.length?`<button type="button" class="mbtn" data-toggle="mx${ri}" aria-expanded="false">${miss.length} to fix</button><div class="rv" id="mx${ri}"><div class="rvi"><ul class="mlist">${miss.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div>`:'Complete'}</td><td class="mono ${d!=null&&d<90?'warn':''}">${esc(fmtDate(m.p.id?.expiry)||'')}</td></tr>`}).join(''):`<tr><td colspan="4" style="color:var(--muted)">No member folders yet. Each member saves from My details.</td></tr>`;
   $$('#board .rv').forEach(el=>el.inert=true);$$('#board tbody td').forEach(td=>td.dataset.l=['Member','Roles','Status','ID expires'][td.cellIndex]||'');countUp(ready);
   const ok=!gen.blocks.length;const b=$('#genBtn');b.disabled=!ok;gen.ready=ok;
   $('#genStatus').className='status'+(ok?'':' bad');$('#genStatus').textContent=ok?'':`${gen.blocks.length} thing${gen.blocks.length===1?'':'s'} to fix before the checklist can be generated`;capCalc()}
@@ -813,7 +821,7 @@ async function buildPdf(){const {PDFDocument,StandardFonts,rgb}=PDFLib;const doc
   for(const [i,m] of dirs.entries()){const p=m.p;sub(`Director ${i+1}`);
     field('1.','Name (surname, first name, middle name)',name(p));field('2.','Date of birth',fmtDate(p.dob));field('3.','Gender',p.gender);field('4.','Former name',p.formerName||'None');
     field('5.','Nationality and former nationality',nat(p));field('6.','Phone number',p.phone);field('7.','E-mail address',p.email);field('8.','Address',null);sublist(addr(p),22);
-    field('9.','Means of identification',idLine(p));field('10.','Shares allotted to the director',`${num(units)} ${co.shareType||'Ordinary'} shares`);
+    field('9.','Means of identification',idLine(p));field('10.','Shares allotted to the director',corpOf(p)?`None in own name. ${num(units)} ${co.shareType||'Ordinary'} shares are held by ${p.corp.name} (RC ${rcNum(p.corp.rc)}), listed under Shareholders`:`${num(units)} ${co.shareType||'Ordinary'} shares`);
     field('11.','Business and residence permit','Not applicable');need(70);field('12.','Signature',null);await img(await bytesOf(m,'sig'),160,48);need(130);field('13.','Passport photograph',null);await img(await bytesOf(m,'photo'),90,110);y-=6}
   head("Secretary's details");
   const sec=ms.find(m=>m.p.roles?.secretary);
@@ -821,7 +829,12 @@ async function buildPdf(){const {PDFDocument,StandardFonts,rgb}=PDFLib;const doc
     field('5.','Form of identification',idLine(p));field('6.','Business and residence permit','Not applicable');need(70);field('7.','Signature',null);await img(await bytesOf(sec,'sig'),160,48);need(130);field('8.','Passport photograph',null);await img(await bytesOf(sec,'photo'),90,110)}
   else throw new Error('No secretary');
   head('Shareholders details');
-  for(const [i,m] of sh.entries()){const p=m.p;sub(`Shareholder ${i+1}`);
+  for(const [i,m] of sh.entries()){const p=m.p;
+    if(corpOf(p)){sub(`Shareholder ${i+1} (company)`);
+      field('1.','Company name',p.corp.name);field('2.','RC number',rcNum(p.corp.rc));
+      field('3.','Share allotment',null);sublist([['a',['Type',co.shareType||'Ordinary']],['b',['Number of units allotted',num(units)]]],22);
+      field('4.','Signing for the company',`${[p.first,p.middle,p.surname].filter(Boolean).join(' ')}, director of ${p.corp.name}`);need(70);field('5.','Signature',null);await img(await bytesOf(m,'sig'),160,48);y-=6;continue}
+    sub(`Shareholder ${i+1}`);
     field('1.','Name (surname, first name, middle name)',name(p));field('2.','Date of birth',fmtDate(p.dob));field('3.','Gender',p.gender);field('4.','Former name',p.formerName||'None');
     field('5.','Nationality and former nationality',nat(p));field('6.','Phone number',p.phone);field('7.','E-mail address',p.email);field('8.','Address',null);sublist(addr(p),22);
     field('9.','Share allotment',null);sublist([['a',['Type',co.shareType||'Ordinary']],['b',['Number of units allotted',num(units)]]],22);
